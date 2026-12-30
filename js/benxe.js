@@ -66,5 +66,5 @@ export function ticketHall(k, r) { // gốc ở giữa mặt tiền, phòng nằ
   // ghế chờ
   for (let a = 0; a < 3; a++) for (let b = 0; b < 2; b++) { const x = -29 + a * 7.8, z = 5 + b * 5; for (let i = 0; i < 6; i++) { k.box(x + i * .72, .55, z, .62, .07, .55, '#2f8fb5'); k.box(x + i * .72, .62, z + .26, .62, .6, .06, '#2f8fb5'); if (r() > .4) still(k, x + i * .72, z - .1, Math.PI, extra(r), .5, .18); } k.box(x + 1.8, .2, z, 4.3, .36, .1, '#7d868c'); k.wall(x + 1.8, z, 4.4, .7, 1.1); P.bag(k, r, x - .7, z, .2); P.bag(k, r, x + 4.6, z, .2); }
   k.sign('GIỜ XE CHẠY\nCÀ MAU 19:00 · 21:00 · 23:00\nCẦN THƠ MỖI 30 PHÚT\nLONG AN · TIỀN GIANG MỖI 20 PHÚT', -17, 2.9, D - .2, 8, 2, { ry: Math.PI, bg: '#12324a', fg: '#ffe27a', weight: 700 }); for (const x of [-30.8, 3.6]) P.pot(k, x, 1.4, 'mai', 1.6, .2); k.sign('CHÚC MỪNG NĂM MỚI', -8, 3.9, .22, 9, .8, { bg: '#c8201e', fg: '#ffe27a' });
-  for (const [x, z, c] of [[-25, -6.6, 'vf3'], [-11, -6.4, 'merc'], [25, -6.6, '#2f74b5'], [-18, -6.5, 'hyundai']]) { k.at(x, 0, z, Math.PI / 2, () => car(k, c)); k.wall(x, z, 4.4, 1.9, 1.5); } P.parked(k, r, 8, -5.2, 0, 7);
+  for (const [x, z, c] of [[-25, -6.6, 'vf3'], [-11, -6.4, 'merc'], [25, -6.6, 'taxi'], [-18, -6.5, 'hyundai']]) { k.at(x, 0, z, Math.PI / 2, () => car(k, c)); k.wall(x, z, 4.4, 1.9, 1.5); } P.parked(k, r, 8, -5.2, 0, 7);
 }

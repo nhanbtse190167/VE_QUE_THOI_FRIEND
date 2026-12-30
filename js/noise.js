@@ -62,7 +62,7 @@ export function grain(mat, full) {
     : `
     float mx=max(c0.r,max(c0.g,c0.b)),rg=c0.r/max(c0.g,.001),gb=c0.g/max(c0.b,.001),skin=smoothstep(1.35,1.6,rg)*(1.-smoothstep(2.5,2.9,rg))*smoothstep(1.3,1.5,gb)*(1.-smoothstep(2.7,3.2,gb))*smoothstep(.12,.3,c0.r);
     float dark=1.-smoothstep(.02,.08,mx);rgh=mix(mix(.62,.42,dark),.5,skin);sss=c0*vec3(1.,.32,.18)*skin;wrap=skin;
-    float glass=step(distance(c0,vec3(.0194,.0319,.0452)),.002),coat=max(glass,step(distance(c0,vec3(.4342,.0060,.0137)),.004));coat=max(coat,step(distance(c0,vec3(0.0284,0.1878,0.7305)),.004));coat=max(coat,max(step(distance(c0,vec3(0.8550,0.0423,0.0086)),.004),step(distance(c0,vec3(0.8796,0.8963,0.9131)),.004))); // kính và sơn bóng của xe VF3: nhẵn, phản chiếu trời
+    float glass=step(distance(c0,vec3(.0194,.0319,.0452)),.002),coat=max(glass,step(distance(c0,vec3(.4342,.0060,.0137)),.004));coat=max(coat,step(distance(c0,vec3(0.0284,0.1878,0.7305)),.004)+step(distance(c0,vec3(0.9131,0.5776,0.0030)),.004)+step(distance(c0,vec3(0.0060,0.3613,0.0685)),.004));coat=max(coat,max(step(distance(c0,vec3(0.8550,0.0423,0.0086)),.004),step(distance(c0,vec3(0.8796,0.8963,0.9131)),.004))); // kính và sơn bóng của xe VF3: nhẵn, phản chiếu trời
     rgh=mix(rgh,mix(.24,.07,glass),coat);
     if(uAmt>0.&&coat<.5){float a=ns(vP*9.),b=ns(RT*vP*38.),d=ns(vP*95.);diffuseColor.rgb=c0*(1.+((a-.5)*.12+(b-.5)*.1+(d-.5)*.08)*(1.-skin*.6));G=(transpose(RT)*ng(RT*vP*38.)*.22+ng(vP*95.)*.2)*(1.-skin*.7);rgh=clamp(rgh+(a-.5)*.2+(b-.5)*.12,.25,1.);}`))
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=rgh;')

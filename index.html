@@ -61,6 +61,8 @@ button:hover{background:#5d2026}button[aria-pressed=true]{background:var(--mai);
 <div id="pad" aria-hidden="true"><div id="nub"></div></div>
 <div id="menu" role="dialog" aria-label="Menu" hidden>
   <button data-region="map" id="mapbtn">Mở bản đồ lớn</button>
+  <h2>Góc nhìn</h2>
+  <div class="seg" role="group" aria-label="Góc nhìn" style="margin-bottom:14px"><button data-view="1">Thứ nhất</button><button data-view="3">Thứ ba</button></div>
   <h2>Tỉnh</h2>
   <div class="grid three" id="regs" role="group" aria-label="Tỉnh"></div>
   <section id="placesec"><h2 id="placehead">Địa điểm</h2><div class="grid" id="places" role="group" aria-label="Địa điểm"></div></section>
@@ -70,6 +72,8 @@ button:hover{background:#5d2026}button[aria-pressed=true]{background:var(--mai);
   <div class="seg" role="group" aria-label="Thời gian"><button data-time="day">Ban ngày</button><button data-time="dusk">Hoàng hôn</button><button data-time="night">Đêm</button></div>
   <h2 style="margin-top:14px">Đồ họa</h2>
   <div class="seg" role="group" aria-label="Mức đồ họa"><button data-tier="cao">Cao</button><button data-tier="vua">Vừa</button><button data-tier="nhe">Nhẹ</button></div>
+  <section id="blursec"><h2 style="margin-top:14px">Nhòe chuyển động</h2>
+  <div class="seg" role="group" aria-label="Nhòe chuyển động"><button data-blur="1">Bật</button><button data-blur="0">Tắt</button></div></section>
   <h2 class="keys">Điều khiển</h2><p id="help"></p>
 </div>
 <p id="exit" hidden></p>

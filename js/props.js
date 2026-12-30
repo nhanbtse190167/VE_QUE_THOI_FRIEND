@@ -1,5 +1,7 @@
 // Đồ dùng chung cho mọi tỉnh: nhà ống, cây, cột điện, đèn, hàng quán, đồ Tết.
 import { still, extra, cub, scooter } from './people.js';
+import { leaves } from './pho.js';
+import { rng } from './kit.js';
 
 export const WALL = ['#e8c77d', '#d9826b', '#7fb3a6', '#e9ddc4', '#a9c3d6', '#c9d1a4', '#e5a98c', '#f0e6d2', '#b9a7c9', '#d8b26a', '#93b7a0', '#efc9b0'];
 const ROOF = ['#a8452f', '#8d4a3a', '#5d7f8f', '#9a5140'], DOOR = ['#3f6f86', '#7a4a33', '#4c7a5c', '#8a8f96'], SHOPBG = ['#c8201e', '#1f5fa8', '#0f7a4d', '#f2b51d', '#6b2a7d', '#d4561c'];
@@ -52,7 +54,7 @@ export function quocKy(k, x, y, z, w, amp = 0, n = 1, lit = 0) {
 }
 export function flag(k, x, y, z) { k.add('tube', x, y + .45, z + .35, .035, 1.5, .035, '#d8d0bd', { rx: .75 }); quocKy(k, x, y + .4, z + .79, .81); }
 
-export function tree(k, r, x, z, h = 7, c) { k.add('taper', x, h * .3, z, .42, h * .62, .42, '#6e5743'); const g = c || pick(r, ['#4b7f3f', '#5a8f45', '#3f7446']); for (let i = 0; i < 5; i++) { const a = i * 1.3 + r(), q = i ? h * .17 : 0; k.add('ico', x + Math.cos(a) * q, h * (.68 + r() * .2), z + Math.sin(a) * q, h * .42, h * .33, h * .42, i % 2 ? g : '#6b9c4e', { ry: r() * 3 }); } }
+export function tree(k, r, x, z, h = 7, c) { k.add('taper', x, h * .3, z, .42, h * .62, .42, '#6e5743'); const g = c || pick(r, ['#4b7f3f', '#5a8f45', '#3f7446']); for (let i = 0; i < 5; i++) { const a = i * 1.3 + r(), q = i ? h * .17 : 0; const y = h * (.68 + r() * .2), px = x + Math.cos(a) * q, pz = z + Math.sin(a) * q; k.add('ico', px, y, pz, h * .27, h * .2, h * .27, '#34532c', { ry: r() * 3 }); leaves(k, r, px, y, pz, h * .21, 46, h * .075, [g, '#6b9c4e', g, '#7aa650'], { flat: .8 }); } }
 export function palm(k, r, x, z, h = 7, nuts = true) { // dừa
   const lean = (r() - .5) * .28; for (let i = 0; i < 5; i++) k.add('cyl', x + lean * i * i * .28 * h / 7, h * (i + .5) / 5, z, .3 - i * .025, h / 5 + .08, .3 - i * .025, i % 2 ? '#8b7355' : '#7d664b', { rz: -lean * i * .16 });
   const tx = x + lean * 25 * .28 * h / 7 * .8, n = 9; for (let i = 0; i < n; i++) { const a = i / n * 6.283 + r() * .3, l = h * .32; for (let j = 0; j < 3; j++) { const q = (j + .5) * l / 3, dr = [.18, .02, -.42][j] * l * .6; k.at(tx, h + dr, z, -a, () => k.add('box', q, 0, 0, l / 3 + .12, .05, .62 - j * .16, j % 2 ? '#5f9a48' : '#4c8740', { rz: [.28, -.32, -.85][j] })); } }
@@ -64,11 +66,12 @@ export function pole(k, r, x, z, h = 8.5) { k.cyl(x, 0, z, .15, h, '#b9b2a4'); f
 export function poles(k, r, x0, x1, z, step, h = 8.5) { let p; for (let x = x0; x <= x1; x += step) { pole(k, r, x, z, h); if (p !== undefined) { k.wire([p, h - .4, z - .7], [x, h - .4, z - .7], .5, 4, .5, r); k.wire([p, h - 1.4, z + .5], [x, h - 1.4, z + .5], .7, 6, .7, r); k.wire([p, h - 2.2, z], [x, h - 2.2, z], .8, 5, .4, r); } p = x; } }
 
 export function pot(k, x, z, kind, s = 1, y = 0) { // mai, đào, quất, cúc mâm xôi
+  const r = rng(Math.round(x * 71 + z * 37));
   k.add('cyl', x, y + .2 * s, z, .55 * s, .4 * s, .55 * s, kind === 'cuc' ? '#2f3338' : '#a4502f');
-  if (kind === 'cuc' || kind === 'cucdo') { k.add('cyl', x, y + .44 * s, z, .7 * s, .14 * s, .7 * s, '#4d8a46'); k.add('ico', x, y + .7 * s, z, .95 * s, .66 * s, .95 * s, kind === 'cuc' ? '#ffc61a' : '#d8662a'); k.add('ico', x, y + .86 * s, z, .68 * s, .42 * s, .68 * s, kind === 'cuc' ? '#ffdc4c' : '#e98035'); return; }
-  if (kind === 'quat') { k.add('cone', x, y + 1.15 * s, z, 1 * s, 1.6 * s, 1 * s, '#3f7a3c'); for (let i = 0; i < 16; i++) { const a = i * 2.4, q = (1 - i / 17) * .42 * s; k.add('ico', x + Math.cos(a) * q, y + (.5 + i * .085) * s, z + Math.sin(a) * q, .13 * s, .13 * s, .13 * s, '#ff9420'); } return; }
+  if (kind === 'cuc' || kind === 'cucdo') { k.add('cyl', x, y + .44 * s, z, .7 * s, .14 * s, .7 * s, '#4d8a46'); k.add('ball', x, y + .66 * s, z, .7 * s, .46 * s, .7 * s, kind === 'cuc' ? '#a8861c' : '#8a4420'); leaves(k, r, x, y + .68 * s, z, .47 * s, 190, .13 * s, kind === 'cuc' ? ['#f2b81a', '#ffce33', '#e5a512', '#ffdc5a'] : ['#c9552a', '#e0743a', '#b8461f', '#e98a4a'], { flat: .74 }); return; }
+  if (kind === 'quat') { for (let i = 0; i < 4; i++) leaves(k, r, x, y + (.62 + i * .36) * s, z, (.5 - i * .1) * s, 60 - i * 10, .17 * s, ['#3f7a3c', '#2f6330', '#558f45'], { flat: .8 }); for (let i = 0; i < 16; i++) { const a = i * 2.4, q = (1 - i / 17) * .42 * s; k.add('ico', x + Math.cos(a) * q, y + (.5 + i * .085) * s, z + Math.sin(a) * q, .13 * s, .13 * s, .13 * s, '#ff9420'); } return; }
   const c = kind === 'dao' ? ['#f08aa8', '#f7b4c6'] : ['#ffd22e', '#ffe36b']; k.add('taper', x, y + .8 * s, z, .1 * s, .9 * s, .1 * s, '#5c4030');
-  for (let i = 0; i < 7; i++) { const a = i * 2.1, h = (.95 + i * .13) * s, q = (.42 - i * .035) * s; k.add('tube', x + Math.cos(a) * q * .5, y + h - .05, z + Math.sin(a) * q * .5, .035 * s, q * 1.2, .035 * s, '#5c4030', { rz: -Math.cos(a) * 1, rx: Math.sin(a) * 1 }); for (let j = 0; j < 3; j++) k.add('ico', x + Math.cos(a + j * .5) * q * (.7 + j * .25), y + h + .1 * j * s, z + Math.sin(a + j * .5) * q * (.7 + j * .25), .2 * s, .17 * s, .2 * s, c[j % 2]); }
+  for (let i = 0; i < 7; i++) { const a = i * 2.1, h = (.95 + i * .13) * s, q = (.42 - i * .035) * s; k.add('tube', x + Math.cos(a) * q * .5, y + h - .05, z + Math.sin(a) * q * .5, .035 * s, q * 1.2, .035 * s, '#5c4030', { rz: -Math.cos(a) * 1, rx: Math.sin(a) * 1 }); for (let j = 0; j < 3; j++) leaves(k, r, x + Math.cos(a + j * .5) * q * (.7 + j * .25), y + h + .1 * j * s, z + Math.sin(a + j * .5) * q * (.7 + j * .25), .125 * s, 15, .1 * s, [...c, c[0], '#8aa850'], { flat: 1 }); }
 }
 export function lantern(k, x, y, z, s = 1, c = '#e02a20') { k.add('ball', x, y, z, .42 * s, .38 * s, .42 * s, c, { lit: 1 }); k.cyl(x, y + .16 * s, z, .1 * s, .06 * s, '#ffd24a'); k.cyl(x, y - .22 * s, z, .1 * s, .06 * s, '#ffd24a'); k.cyl(x, y - .5 * s, z, .025 * s, .28 * s, '#ffd24a'); k.halo(x, y, z, 1.7 * s, '#ff5a38'); }
 export function stool(k, x, z, c = '#d8372c', h = .32) { k.box(x, h - .04, z, .34, .05, .34, c); for (const a of [-.12, .12]) for (const b of [-.12, .12]) k.box(x + a, 0, z + b, .05, h, .05, c); }
@@ -84,3 +87,16 @@ export function banner(k, r, x0, x1, y, z, text, o) { k.sign(text, (x0 + x1) / 2
 // khối nhà xa, ít chi tiết
 export function block(k, r, x, z, w, d, h, c) { k.box(x, 0, z, w, h, d, c || pick(r, WALL)); k.box(x, h, z, w * .92, .5, d * .92, pick(r, ROOF)); for (let y = 2; y < h - 1.5; y += 3.3) for (const s of [-1, 1]) { for (let i = 0; i < w / 2.6 - .5; i++) if (r() > .35) k.box(x - w / 2 + 1.3 + i * 2.6, y, z + s * d / 2, 1.1, 1.3, .06, r() > .5 ? pick(r, ['#ffd98a', '#ffe9c0', '#bcd8ff']) : '#3b4a57', { lit: 1 }); if (r() > .3) for (let i = 0; i < d / 2.6 - .5; i++) if (r() > .4) k.box(x + s * w / 2, y, z - d / 2 + 1.3 + i * 2.6, .06, 1.3, 1.1, r() > .5 ? '#ffd98a' : '#3b4a57', { lit: 1 }); } }
 export { pick };
+
+// cột cây số quốc lộ: đầu tròn sơn đỏ, thân trắng, chữ hai mặt
+export function milestone(k, km, place, left) {
+  const top = (y0, w) => { const p = [[w, y0], [w, .82]]; for (let i = 1; i < 14; i++) { const a = Math.PI * i / 14; p.push([Math.cos(a) * w, .82 + Math.sin(a) * .33]); } p.push([-w, .82], [-w, y0]); return p; };
+  k.soft(() => {
+    k.box(0, 0, 0, .86, .07, .44, '#a8a094'); k.box(0, .07, 0, .76, .03, .34, '#b9b2a6'); k.poly(top(.08, .35), .12, '#eceae4'); k.poly(top(.76, .342), .126, '#d3202a');
+    for (const s of [-1, 1]) k.at(0, 0, 0, s > 0 ? 0 : Math.PI, () => {
+      k.box(0, .755, .125, .69, .012, .006, '#ffffff'); for (const x of [-.3, .3]) for (const y of [.18, .42, .66]) k.add('ball', x, y, .121, .022, .022, .014, '#8b8f92');
+      const t = { bg: 'none', weight: 800, res: 420 }; k.sign('QL.1', 0, 1.045, .13, .3, .12, { ...t, fg: '#ffffff' }); k.sign(km, 0, .885, .13, .58, .17, { ...t, fg: '#ffffff' }); k.sign(place, 0, .575, .124, .67, .25, { ...t, fg: '#16181b' }); k.sign(left, 0, .32, .124, .6, .25, { ...t, fg: '#16181b' });
+    });
+  });
+  k.wall(0, 0, .8, .4, 1.1);
+}
