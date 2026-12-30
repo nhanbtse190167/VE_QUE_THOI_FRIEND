@@ -63,6 +63,15 @@ export class Kit {
     for (const [i, j, l] of THREE.ShapeUtils.triangulateShape(q, [])) { tri(at(q[i], 1), at(q[j], 1), at(q[l], 1)); tri(at(q[l], -1), at(q[j], -1), at(q[i], -1)); }
     q.forEach((a, i) => { const c = q[(i + 1) % q.length]; tri(at(a, 1), at(a, -1), at(c, -1)); tri(at(a, 1), at(c, -1), at(c, 1)); }); return this;
   }
+  // thanh nối hai điểm a, b; h là bề dày theo mặt đứng, w là bề ngang
+  beam(a, b, h, w, color, o = {}) { const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]]; return this.add('box', (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, Math.hypot(...d), h, w, color, { ...o, ry: Math.atan2(-d[2], d[0]), rz: Math.atan2(d[1], Math.hypot(d[0], d[2])) }); }
+  // thân cong: ring(j) trả về vòng điểm [x, y, z] ngược chiều kim đồng hồ nhìn từ trên, color(j) là màu của đốt j
+  loft(n, ring, color, lit = () => false) {
+    let a = ring(0).map(p => new THREE.Vector3(...p)); for (let j = 1; j <= n; j++) {
+      const c = ring(j).map(p => new THREE.Vector3(...p)), key = (lit(j) ? 'lit' : 'solid') + (this.chunk ? '|' + Math.floor(this.m.elements[12] / this.chunk) : ''), b = this.b[key] || (this.b[key] = { p: [], n: [], c: [] }); C.set(color(j)); NM.getNormalMatrix(this.m);
+      const m = a.length; for (let i = 0; i < m; i++) { const q = (i + 1) % m, t = [a[i], a[q], c[q], a[i], c[q], c[i]]; N.subVectors(a[q], a[i]).cross(V.subVectors(c[q], a[i])).applyMatrix3(NM).normalize(); for (const v of t) { V.copy(v).applyMatrix4(this.m); b.p.push(V.x, V.y, V.z); b.n.push(N.x, N.y, N.z); b.c.push(C.r, C.g, C.b); } } a = c; }
+    return this;
+  }
   // khối hộp có đáy đặt tại y
   box(x, y, z, w, h, d, color, o) { return this.add('box', x, y + h / 2, z, w, h, d, color, o); }
   cyl(x, y, z, r, h, color, o) { return this.add('cyl', x, y + h / 2, z, r * 2, h, r * 2, color, o); }

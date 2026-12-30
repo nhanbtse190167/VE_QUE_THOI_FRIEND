@@ -13,14 +13,38 @@ export function highway(k, x0, x1, hw = 7, y = () => 0, o = {}) {
     if (hi && o.fill !== false && m < 7) k.box(x + st / 2, -.3, 0, st + .02, Math.max(.05, Math.min(a, b) - .1), hw * 2 - .6, '#a7a297');
   }
 }
-export function pylonBridge(k, xs, top, deck, hw, o = {}) { // cầu dây văng: xs là vị trí các trụ tháp
-  const c = o.c || '#e4e1d8', cab = o.cable || '#f3efe2', sp = o.span || 58;
+// cầu dây văng: xs là vị trí các trụ tháp. kind 'A': hai chân xòe ở mặt cầu rồi chụm ở đỉnh (Mỹ Thuận); còn lại là chữ Y ngược (Cần Thơ)
+export function pylonBridge(k, xs, top, deck, hw, o = {}) {
+  const c = o.c || '#dcd9d0', cab = o.cable || '#f3efe2', sp = o.span || 58, A = o.kind === 'A', n = o.n || 11, th = o.th || .16, edge = hw - .45, rail = deck + (o.rail ?? .95), kn = hw + 1.5, jy = A ? top : top * .64;
   for (const x of xs) {
-    if (o.y) { for (const s of [-1, 1]) { k.add('box', x, deck * .5 - 2, s * (hw + .9), 3, deck + 6, 2, c); k.add('box', x, (deck + top * .7) / 2, s * (hw * .55 + .4), 2.6, top * .7 - deck + 1.4, 1.8, c, { rx: s * -.17 }); } k.box(x, top * .66, 0, 2.6, top * .36, 2.6, c); }
-    else { for (const s of [-1, 1]) k.box(x, -3, s * (hw + 1), 3, top + 3, 2, c); for (const h of [deck - 2, deck + (top - deck) * .55, top - 2]) k.box(x, h, 0, 2.4, 1.8, hw * 2 + 3, c); }
-    k.box(x, -4, 0, 9, 4.4, hw * 2 + 9, '#b8b4aa'); k.add('ball', x, top + 1.4, 0, .9, .9, .9, '#ff3b2a', { lit: 1 }); k.halo(x, top + 1.4, 0, 7, '#ff4a30');
-    for (const d of [-1, 1]) for (let i = 1; i <= 9; i++) for (const s of o.y ? [-1, 1] : [-1, 1]) { const x1 = x + d * i * sp / 9, y1 = deck + .4, z1 = s * hw, y0 = top - (9 - i) * (top - deck) * .042 - 1.5, z0 = o.y ? 0 : s * (hw + .6); const dx = x1 - x, dy = y1 - y0, l = Math.hypot(dx, dy); k.at((x + x1) / 2, 0, (z0 + z1) / 2, 0, () => k.add('box', 0, (y0 + y1) / 2, 0, l, .16, .16, cab, { rz: Math.atan2(dy, dx) })); if (i % 3 === 0) k.halo((x + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, 3, o.glow || '#ffd98a'); }
+    k.poly([[-6, -1], [-4, -1.6], [4, -1.6], [6, -1], [6, 1], [4, 1.6], [-4, 1.6], [-6, 1]].map(([a, b]) => [x + a, b * (hw * .75)]), 2.2, '#b8b2a4', { flat: 1, y: .9 });
+    for (const s of [-1, 1]) {
+      k.beam([x, -1, s * (hw * .62)], [x, deck - .4, s * kn], 2, 2.8, c); k.beam([x, deck - 1.2, s * kn], [x, jy, s * (A ? 1.2 : .8)], 1.7, 2.5, c); k.box(x, deck - 2, s * kn, 3, 2.2, 2.4, c); k.beam([x + 1.28, deck + 1, s * (kn - .1)], [x + 1.28, jy - 1, s * (A ? 1.25 : .85)], .5, .12, '#c5c1b6');
+      for (const d of [-1, 1]) for (let i = 1; i <= n; i++) { const f = (i - 1) / (n - 1), x1 = x + d * (sp * .12 + sp * .88 * f), y0 = jy + (top - jy) * (.12 + .8 * f), yy = A ? top * (.76 + .2 * f) : y0, z0 = A ? kn + (1.2 - kn) * (yy - deck) / (jy - deck) : 1.1; k.beam([x + d * 1, yy, s * z0], [x1, rail, s * edge], th, th, cab, o.lit ? { lit: 1 } : {}); k.box(x1, rail - .5, s * edge, .8, .75, .42, '#eceae2'); if (i % 4 === 0 && !o.toy) k.halo((x + x1) / 2, (yy + rail) / 2, s * (z0 + edge) / 2, 3, o.glow || '#ffd98a'); }
+    }
+    k.box(x, deck - 2.4, 0, 2.6, 1.7, kn * 2, c); if (A) { k.box(x, top - 7.5, 0, 2.3, 7.5, 3.4, c); k.box(x, top, 0, 2.8, .9, 4, c); } else k.box(x, jy - 1.5, 0, 2.6, top - jy + 1.5, 2.6, c);
+    k.add('ball', x, top + 1.6, 0, .9, .9, .9, '#ff3b2a', { lit: 1 }); k.halo(x, top + 1.6, 0, 7, '#ff4a30');
   }
+}
+// Landmark 81: bó ống vuông cao thấp như bó tre, khối đế trắng xếp bậc, công viên quanh chân
+export function landmark81(k, o = {}) {
+  const H = [[88, 128, 162, 118, 70], [142, 194, 214, 174, 108], [168, 226, 250, 206, 150], [112, 186, 230, 190, 134], [58, 124, 152, 146, 94]], G = ['#7fa6bd', '#8fb6ca', '#739bb3', '#9cc0d1'], u = 8.4;
+  if (!o.bare) { k.box(0, -.4, 0, 124, 1, 112, '#ecebe4'); for (let i = 0; i < 46; i++) { const a = i * 2.4, q = 40 + (i * 7.3 % 17); k.box(Math.cos(a) * q, .6, Math.sin(a) * q * .9, 4, 1 + i % 3, 4, i % 4 ? ['#8fc63d', '#6da52f', '#4f8a2f'][i % 3] : '#9cc9ee'); } }
+  for (let i = 0; i < 30; i++) { const a = i / 30 * 6.283, q = 27 + (i * 5 % 9); k.box(Math.cos(a) * q, 0, Math.sin(a) * q, 9 + i % 4, 7 + (i * 7 % 13), 9 + i % 3, i % 3 ? '#f4f5f3' : '#d9e4ea'); }
+  H.forEach((row, a) => row.forEach((h, b) => { const x = (b - 2) * u, z = (a - 2) * u, c = G[(a * 3 + b * 2) % 4]; k.box(x, 0, z, u - .5, h, u - .5, c); k.box(x, h, z, u - .3, 2.4, u - .3, '#f2f7f9');
+    for (const s of [-1, 1]) { for (const t of [-2.7, 0, 2.7]) { k.box(x + s * (u / 2 - .2), 0, z + t, .22, h, .55, '#c8dfe9'); k.box(x + t, 0, z + s * (u / 2 - .2), .55, h, .22, '#c8dfe9'); } }
+    if (!o.toy) for (let y = 14 + (a * 5 + b * 3) % 9; y < h; y += 9) for (const s of [-1, 1]) { const w = (y * 7 + a * 11 + b * 5 | 0) % 5; if (w > 1) k.box(x + s * (u / 2 - .16), y, z, .2, .9, u - 1, w > 3 ? '#ffe3a8' : '#4d7389', { lit: 1 }); k.box(x, y, z + s * (u / 2 - .16), u - 1, .9, .2, w % 2 ? '#ffe3a8' : '#4d7389', { lit: 1 }); } }));
+  k.box(1, 248, 0, 5, 32, 3, '#a9cddc'); k.box(-2.2, 248, .8, 3, 22, 3, '#8fb6ca'); k.box(1, 280, 0, 2.6, 7, 2.6, '#e9f3f7'); if (!o.toy) k.halo(1, 288, 0, 10, '#ff5a40');
+}
+// Bitexco: thân búp sen vát đỉnh, sân đậu trực thăng nhô ra một bên, khối đế mái cong
+export function bitexco(k, o = {}) {
+  const Hh = 190, n = o.toy ? 46 : 92, m = o.toy ? 20 : 30, ring = j => { const t = j / n, bulge = .84 + .34 * Math.sin(Math.min(1, t * 1.25 + .06) * Math.PI * .78) - .62 * Math.pow(t, 2.3), R0 = 21 * bulge, step = t > .7 ? 1 - Math.min(1, (t - .7) / .04) * .2 : 1;
+    return Array.from({ length: m }, (_, i) => { const a = -i / m * Math.PI * 2, cx = Math.cos(a), sz = Math.sin(a), e = .82, px = Math.sign(cx) * Math.pow(Math.abs(cx), e), pz = Math.sign(sz) * Math.pow(Math.abs(sz), e), x = px > 0 ? px * R0 * .98 * step : px * R0 * .74, z = pz * R0 * .72 * (px > 0 ? 1 - .16 * px : 1); return [x - 3 * t, t * (Hh - (t > .55 ? (t - .55) / .45 * (x / 21) * 26 : 0)), z]; }); };
+  k.loft(n, ring, j => { const t = j / n; if (t > .4 && t < .425) return '#2f3a44'; if (t > .945) return '#3b4650'; return j % 2 ? '#5f7486' : '#b4c3ce'; });
+  const cap = ring(n), c = cap.reduce((a, p) => a.map((v, i) => v + p[i] / m), [0, 0, 0]); k.loft(1, j => j ? cap.map(() => c) : cap, () => '#59646d');
+  if (!o.toy) k.loft(n, j => ring(j).map(([x, y, z]) => [x * 1.004 - .01, y, z * 1.004]), j => j % 6 === 3 ? '#ffe9b8' : '#5f7486', j => j % 6 === 3 && j < n * .92);
+  k.add('tube', 21, Hh * .735, 0, 24, 1.8, 24, '#eef1f2'); k.add('cone', 17, Hh * .735 - 4.6, 0, 20, 8, 20, '#aab6be', { rx: Math.PI }); k.add('tube', 21, Hh * .735 + 1, 0, 17, .3, 17, '#cfd6d9'); for (const s of [-1, 1]) k.box(21, Hh * .735 + 1.2, s * 2.6, 7, .2, 1.4, '#f2c63c'); k.box(21, Hh * .735 + 1.2, 0, 1.4, .2, 5.4, '#f2c63c');
+  if (!o.bare) k.box(8, -.6, 0, 92, 1.2, 66, '#59616c'); k.box(-1, 0, 0, 44, 4, 40, '#c9cdd0'); k.at(28, 0, 8, .12, () => { k.box(0, 0, 0, 40, 15, 34, '#cfd5d8'); k.box(0, 4, 17.1, 40, 2.2, .4, '#3b4a55'); k.box(0, 9, 17.1, 40, 2.2, .4, '#3b4a55'); for (let i = 0; i < 10; i++) { const a = i / 10 - .45; k.add('box', a * 42, 17 + (1 - a * a * 4) * 3.4 + a * 5, 0, 4.7, 1, 38, i % 2 ? '#eef1f2' : '#e2e7e9', { rz: -a * .62 + .12 }); } }); k.add('dome', 6, .4, 24, 16, 4, 9, '#5fb5b0');
 }
 export function countryHouse(k, r, x, z, ry, w = 11, o = {}) { // nhà ngói ba gian
   const c = o.c || '#e9d3a0', d = 6.5; k.at(x, 0, z, ry, () => { k.box(0, 0, -d / 2, w + 1.6, .45, d + 3.6, '#a8745a'); k.box(0, .45, -d / 2, w, 3, d, c); k.wall(0, -d / 2, w, d, 4.5); k.add('prism', 0, 3.35, -d / 2, w + 1.4, 2.5, d + 1.6, o.roof || '#b0472f'); k.add('box', 0, 3.02, 1.25, w + 1.4, .12, 2.6, o.roof || '#a8432d', { rx: .2 });
@@ -44,7 +68,7 @@ export function mangrove(k, r, x, z, h = 6) { // cây đước rễ chùm
   k.cyl(x, 1.2, z, .13, h * .6, '#6d5846'); for (let i = 0; i < 6; i++) { const a = i * 1.05 + r(), q = .55 + r() * .4; k.at(x, 0, z, a, () => k.add('box', q * .55, .7, 0, .09, 2.1, .09, '#7a6350', { rz: .62 })); } for (let i = 0; i < 4; i++) { const a = r() * 6.28; k.add('ico', x + Math.cos(a) * h * .15, h * (.72 + r() * .28), z + Math.sin(a) * h * .15, h * .46, h * .36, h * .46, P.pick(r, ['#3f7a44', '#4d8a48', '#356b42', '#5a9450']), { ry: r() * 3 }); }
 }
 export function reeds(k, r, x, z) { for (let i = 0; i < 5; i++) k.at(x + (r() - .5) * 1.2, 0, z + (r() - .5) * 1.2, r() * 6, () => { k.add('box', .3, 1.1, 0, .12, 2.6 + r(), .03, P.pick(r, ['#6f9a48', '#5c8a40', '#86a856']), { rz: -.25 }); }); } // dừa nước
-export function gate(k, x, text, hw, bg = '#c8201e') { for (const s of [-1, 1]) { k.box(x, 0, s * (hw + 1.4), 1.4, 7.6, 1.4, '#ecdcb8'); k.wall(x, s * (hw + 1.4), 1.4, 1.4, 7); } k.box(x, 6.4, 0, 1.2, 1.9, hw * 2 + 5, bg); k.box(x, 8.3, 0, 1.8, .3, hw * 2 + 6, '#f2c63c'); for (const s of [-1, 1]) k.sign(text, x + s * .62, 7.35, 0, hw * 2 + 3, 1.6, { ry: s * Math.PI / 2, bg, fg: '#ffe27a', res: 52 }); for (let i = 0; i < 5; i++) P.lantern(k, x, 5.8, -hw + 1 + i * (hw * 2 - 2) / 4, 1.2); }
+export function gate(k, x, text, hw, bg = '#c8201e', back = text) { for (const s of [-1, 1]) { k.box(x, 0, s * (hw + 1.4), 1.4, 7.6, 1.4, '#ecdcb8'); k.wall(x, s * (hw + 1.4), 1.4, 1.4, 7); } k.box(x, 6.4, 0, 1.2, 1.9, hw * 2 + 5, bg); k.box(x, 8.3, 0, 1.8, .3, hw * 2 + 6, '#f2c63c'); for (const s of [-1, 1]) k.sign(s > 0 ? text : back, x + s * .62, 7.35, 0, hw * 2 + 3, 1.6, { ry: s * Math.PI / 2, bg, fg: '#ffe27a', res: 52 }); for (let i = 0; i < 5; i++) P.lantern(k, x, 5.8, -hw + 1 + i * (hw * 2 - 2) / 4, 1.2); }
 export function crate(k, x, z, c, y = 0) { k.box(x, y, z, .7, .42, .5, '#b88a54'); for (let i = 0; i < 6; i++) k.add('ball', x - .22 + (i % 3) * .22, y + .46, z - .11 + (i / 3 | 0) * .22, .24, .22, .24, c); }
 // Biểu tượng Mũi Cà Mau: con thuyền cánh buồm. Tọa độ lấy theo ảnh mẫu, mũi thuyền bên trái khi nhìn từ +z.
 // Lòng thuyền rỗng, có sàn cao DECK và bậc thang ở đuôi (+x)

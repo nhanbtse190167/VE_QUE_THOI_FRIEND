@@ -18,7 +18,7 @@ const RIDES = {
   cub: { name: 'xe Cub', max: 13, rad: .55, seat: [0, .04, -.24], make: k => cub(k) },
   bike: { name: 'xe đạp', max: 7, rad: .5, seat: [0, .1, -.28], make: k => bicycle(k) },
   ghe: { name: 'ghe', boat: 1, max: 6, rad: 1.6, seat: [0, -.28, 2.4], y: -.3, make: k => ghe(k, rng(3), 'khom', { l: 9, w: 2.5 }) },
-  volai: { name: 'vỏ lãi', boat: 1, max: 12, rad: 1.1, seat: [0, -.52, 1.2], y: -.3, driver: 'Tu', make: k => { voLai(k); sit(k, 0, -2.75, 0, CAST.Tu, .5, .14); } },
+  volai: { name: 'vỏ lãi', boat: 1, max: 12, rad: 1.1, seat: [0, -.52, 1.2], y: -.3, driver: 'Tu', make: k => { voLai(k); }, crew: k => sit(k, 0, -2.75, 0, CAST.Tu, .5, .14) },
 };
 const $ = id => document.getElementById(id), TAU = Math.PI * 2;
 const cv = $('view'), renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' });
@@ -66,18 +66,20 @@ function setHero(id) {
   const old = hero; state.who = id; hero = person(CAST[id]); if (old) { hero.position.copy(old.position); old.parent?.remove(old); old.traverse(o => o.geometry?.dispose()); } scene.add(hero);
   for (const b of document.querySelectorAll('[data-who]')) b.setAttribute('aria-pressed', b.dataset.who === id); hero.visible = !R.isMap; if (cur) mount(); showNpcs();
 }
-function addRide(t, at) { const d = RIDES[t], b = new Kit(); d.make(b); const obj = b.group(); world.add(obj); const r = { t, d, obj, at: [...at], lean: 0 }; rides.push(r); return r; }
+function addRide(t, at) { const d = RIDES[t], b = new Kit(); d.make(b); const obj = b.group(); world.add(obj); let crew = null; if (d.crew) { const c = new Kit(); d.crew(c); crew = c.group(); crew.visible = false; obj.add(crew); } const r = { t, d, obj, crew, home: [...at], at: [...at], lean: 0 }; rides.push(r); return r; }
 function showNpcs() { for (const n of npcs) n.p.visible = !n.only || n.only === state.who; }
 function mount() { state.mode = 'ride'; cur.obj.add(hero); hero.position.set(...cur.d.seat); hero.rotation.set(0, 0, 0); pose(hero, 'ride', 0); }
-function park() { if (cur) cur.at = [pos.x, pos.z, face]; cur = null; state.mode = 'walk'; speed = 0; scene.add(hero); }
+// người chèo rời ghe thì đứng ở bờ gần đó; ghe trôi giữa rạch thì cả hai về bến
+function ashore(r) { const n = npcs.find(q => q.who === r.d.driver); if (!n) return; const free = (x, z) => ground(x, z) !== null && !walls.some(w => w.y0 < 2 && x > w.x0 - .4 && x < w.x1 + .4 && z > w.z0 - .4 && z < w.z1 + .4); let s = null; if (Math.hypot(r.at[0] - r.home[0], r.at[1] - r.home[1]) > 9) { for (let q = 2; q < 9 && !s; q += .5) for (let i = 0; i < 24; i++) { const a = i * TAU / 24, x = r.at[0] + Math.cos(a) * q, z = r.at[1] + Math.sin(a) * q; if (free(x, z) && Math.hypot(x - pos.x, z - pos.z) > 1.6 && npcs.every(o => o === n || Math.hypot(x - o.at[0], z - o.at[1]) > 1.2)) { s = [x, z, a]; break; } } if (!s) r.at = [...r.home]; } n.at = s || [...n.home]; n.p.position.set(n.at[0], ground(n.at[0], n.at[1]) || 0, n.at[1]); n.p.rotation.y = n.at[2]; }
+function park() { const was = cur; if (cur) cur.at = [pos.x, pos.z, face]; cur = null; state.mode = 'walk'; speed = 0; scene.add(hero); if (was?.d.driver) { was.crew.visible = false; ashore(was); } }
 // bờ gần nhất để bước lên khi đang ở trên ghe
 function shore() { for (let q = 1.2; q < 5.5; q += .5) for (let i = 0; i < 20; i++) { const a = i * TAU / 20, x = pos.x + Math.cos(a) * q, z = pos.z + Math.sin(a) * q; if (ground(x, z) !== null) return [x, z]; } return null; }
 function nearest() { let best = null, d = 1e9; for (const r of rides) { const q = Math.hypot(pos.x - r.at[0], pos.z - r.at[1]); if (q < d) { d = q; best = r; } } return [best, d]; }
 const reach = r => r.d.boat ? 5.4 : 2.6;
-function getOn(r) { cur = r; pos.set(r.at[0], 0, r.at[1]); face = r.at[2]; yaw = face + Math.PI; speed = 0; mount(); }
+function getOn(r) { cur = r; pos.set(r.at[0], 0, r.at[1]); face = r.at[2]; yaw = face + Math.PI; speed = 0; mount(); if (r.crew) r.crew.visible = true; }
 function act() {
   if (orbit) return;
-  if (cur) { if (cur.d.boat) { const q = shore(); if (!q) return note('Ghé sát bến rồi mới lên bờ được.'); park(); pos.set(q[0], ground(...q), q[1]); push(pos, .3); } else { const x = pos.x + Math.cos(face) * .9, z = pos.z - Math.sin(face) * .9; park(); if (ground(x, z) !== null) { pos.x = x; pos.z = z; } } return; }
+  if (cur) { if (cur.d.boat) { const q = shore(); if (!q) return note('Ghé sát bến rồi mới lên bờ được.'); const r = cur; park(); pos.set(q[0], ground(...q), q[1]); push(pos, .3); if (r.d.driver) ashore(r); } else { const x = pos.x + Math.cos(face) * .9, z = pos.z - Math.sin(face) * .9; park(); if (ground(x, z) !== null) { pos.x = x; pos.z = z; } } return; }
   const [r, d] = nearest(); if (!r) return; if (d < reach(r)) return getOn(r);
   let x = r.at[0] - 1.1, z = r.at[1] + .6; if (r.d.boat) { pos.set(r.at[0], 0, r.at[1]); [x, z] = shore() || [x, z]; } pos.set(x, ground(x, z) || 0, z); face = Math.atan2(r.at[0] - x, r.at[1] - z); yaw = face + Math.PI + .3; snapCam = true;
 }
@@ -108,7 +110,7 @@ function load(id) {
   for (const l of R.lanes || []) for (const [t, n] of [[bk, l.bikes], [ck, l.cars]]) for (let i = 0; i < n; i++) { const q = t[r() * t.length | 0]; if (q.n >= q.g.children[0].instanceMatrix.count) continue; traffic.push({ q, i: q.n++, x: a + (i + r() * .6) * (b - a) / n, z: l.z + (q.t === 'bike' ? (r() - .5) * 1.1 : 0), dir: l.dir, v: l.v * (.85 + r() * .3), s: l.v, len: q.bus ? 7 : q.t === 'car' ? 3.2 : 1.3, l }); }
   for (const q of kinds) for (const m of q.g.children) m.count = q.n;
   walkers = []; for (const [x0, x1, z, n] of R.walkers || []) for (let i = 0; i < n; i++) { const p = person(extra(r), true); world.add(p); walkers.push({ p, x0, x1, x: x0 + r() * (x1 - x0), z: z + (r() - .5) * 1.6, d: r() > .5 ? 1 : -1, v: 1 + r() * .5, o: r() * 9 }); }
-  npcs = (R.npc || []).map(n => { const p = person(CAST[n.who]); p.position.set(n.at[0], n.y || 0, n.at[1]); p.rotation.y = n.at[2]; world.add(p); return { ...n, p }; });
+  npcs = (R.npc || []).map(n => { const p = person(CAST[n.who]); p.position.set(n.at[0], n.y || 0, n.at[1]); p.rotation.y = n.at[2]; world.add(p); return { ...n, p, home: [...n.at] }; });
   rides = []; for (const r of R.rides || [{ t: 'cub', at: R.cub }]) addRide(r.t, r.at);
   hero.visible = !R.isMap; showNpcs(); setPins(); cv.setAttribute('aria-label', 'Cảnh 3D ' + R.name);
   for (const b of document.querySelectorAll('[data-region]')) b.setAttribute('aria-pressed', b.dataset.region === id);

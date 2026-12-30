@@ -29,3 +29,5 @@ Game dùng module JavaScript nên phải mở qua một máy chủ nhỏ, bấm 
 - `js/saigon.js`, `longan.js`, `tiengiang.js`, `cantho.js`, `baclieu.js`, `camau.js`: từng tỉnh
 - `js/links.js`: cổng nối đường giữa các tỉnh
 - `js/map.js`: bản đồ lớn
+
+Bản đồ tổng thể dùng dữ liệu bờ biển, sông, đường của Natural Earth (phạm vi công cộng).
