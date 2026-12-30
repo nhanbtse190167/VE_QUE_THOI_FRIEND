@@ -33,6 +33,7 @@ button:hover{background:#5d2026}button[aria-pressed=true]{background:var(--mai);
 #card{position:fixed;left:16px;top:98px;width:min(300px,calc(100% - 32px));background:#fff4dc;color:#3a1216;border-radius:12px;padding:14px 18px 16px}#card b{font-size:20px;font-weight:800;color:var(--do)}#card p{margin:2px 0 12px}#card button{background:var(--do);color:#fff;width:100%}#card button:hover{background:#e02c28}
 #zoom{position:fixed;right:16px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;background:var(--nen);border-radius:10px;padding:4px}#zoom button{width:44px;padding:0;font-size:20px}#zoom [data-tilt]{font-size:15px}
 #note{position:fixed;left:50%;top:96px;transform:translateX(-50%);margin:0;background:var(--nen);padding:9px 16px;border-radius:8px}
+#exit{position:fixed;left:50%;top:18px;transform:translateX(-50%);margin:0;background:#0f6b45;color:#fff;font-weight:800;font-size:19px;padding:9px 18px;border-radius:9px;box-shadow:inset 0 0 0 2px #0f6b45,inset 0 0 0 4px #fff;white-space:nowrap;font-variant-numeric:tabular-nums}.pin.link{background:#0f6b45;color:#fff}.pin.link:hover{background:#14905c}
 #note.low{top:auto;bottom:24px}
 #act{position:fixed;right:16px;bottom:16px;background:var(--do);color:#fff;border-radius:10px;padding:0 18px;min-height:52px;flex:none}#act:hover{background:#e02c28}
 #help{margin:0;font-size:14px}
@@ -43,7 +44,7 @@ button:hover{background:#5d2026}button[aria-pressed=true]{background:var(--mai);
 [hidden]{display:none!important}
 @media(max-width:1000px){#talk{bottom:206px;width:min(520px,calc(100% - 32px))}}
 @media(pointer:coarse){#pad{display:block;left:22px;bottom:162px}#minibtn{width:164px;height:118px}#talk{bottom:292px}.keys,#help{display:none}}
-@media(max-width:760px){#zoom{top:62%}#card{top:auto;bottom:24px}button{padding:0 11px;font-size:14px}#minibtn{width:164px;height:118px}#card:not([hidden])~#zoom{top:42%}#note{width:max-content;max-width:calc(100% - 32px)}}
+@media(max-width:760px){#exit{top:96px;font-size:16px}#exit:not([hidden])~#note{top:148px}#zoom{top:62%}#card{top:auto;bottom:24px}button{padding:0 11px;font-size:14px}#minibtn{width:164px;height:118px}#card:not([hidden])~#zoom{top:42%}#note{width:max-content;max-width:calc(100% - 32px)}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js"}}</script>
 </head>
@@ -67,6 +68,7 @@ button:hover{background:#5d2026}button[aria-pressed=true]{background:var(--mai);
   <div class="seg" role="group" aria-label="Thời gian"><button data-time="day">Ban ngày</button><button data-time="dusk">Hoàng hôn</button><button data-time="night">Đêm</button></div>
   <h2 class="keys">Điều khiển</h2><p id="help"></p>
 </div>
+<p id="exit" hidden></p>
 <p id="note" role="status" hidden></p>
 <div id="card" hidden><b id="cardname"></b><p id="cardtext"></p><button id="cardgo"></button></div>
 <div id="zoom" role="group" aria-label="Phóng bản đồ" hidden><button data-zoom="+" aria-label="Phóng to">+</button><button data-zoom="-" aria-label="Thu nhỏ">−</button><button data-tilt="1" aria-label="Đổi góc nhìn thẳng đứng hoặc nghiêng">3D</button></div>

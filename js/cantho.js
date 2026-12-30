@@ -5,7 +5,7 @@ import { still, extra, cub, scooter } from './people.js';
 import { rng } from './kit.js';
 const Y = x => B.hump(x, 128, 205, 400, 480, 12), PIER = [-46, 52];
 export default {
-  id: 'cantho', name: 'Cần Thơ', when: 'Chiều 28 đến sáng 29 Tết', time: 'dusk', bounds: [-205, 440, -46, 116], range: [-240, 560], aerial: [110, 0, 40, 250, -.85], rain: true,
+  id: 'cantho', name: 'Cần Thơ', when: 'Chiều 28 đến sáng 29 Tết', time: 'dusk', bounds: [-205, 505, -46, 116], range: [-240, 560], aerial: [110, 0, 40, 250, -.85], rain: true,
   rides: [{ t: 'cub', at: [10.6, -11, .8] }, { t: 'ghe', at: [-39.6, 58.6, Math.PI / 2] }],
   places: [{ id: 'cau', name: 'Cầu Cần Thơ', at: [206, 5.5, Math.PI / 2 - .12], pitch: .02, dist: 8 }, { id: 'chancau', name: 'Chân cầu', at: [118, -5, Math.PI / 2], pitch: .02, dist: 8 }, { id: 'phuc', name: 'Tiệm của Phúc', at: [14, -7.8, Math.PI - .1], pitch: .1 }, { id: 'choinoi', name: 'Chợ nổi Cái Răng', at: [-46, 49.5, .3], pitch: .2, dist: 8 }, { id: 'ninhkieu', name: 'Bến sông', at: [40, 41, .9], pitch: .15 }],
   zones: [[125, 600, -20, 20, 'Cầu Cần Thơ'], [0, 28, -40, -8, 'Tiệm sửa xe Phúc'], [-240, 440, 43, 120, 'Chợ nổi Cái Răng'], [-240, 125, 30, 43, 'Bờ sông Cái Răng'], [-240, 440, -50, 43, 'Đường phố Cần Thơ']],

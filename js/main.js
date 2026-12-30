@@ -9,6 +9,7 @@ import tiengiang from './tiengiang.js';
 import cantho from './cantho.js';
 import baclieu from './baclieu.js';
 import camau from './camau.js';
+import { LINKS, gap, arrive, buildLinks } from './links.js';
 import map, { PROV, ROUTE } from './map.js';
 
 const REGIONS = { saigon, longan, tiengiang, cantho, baclieu, camau, map };
@@ -65,6 +66,7 @@ function setHero(id) {
   const old = hero; state.who = id; hero = person(CAST[id]); if (old) { hero.position.copy(old.position); old.parent?.remove(old); old.traverse(o => o.geometry?.dispose()); } scene.add(hero);
   for (const b of document.querySelectorAll('[data-who]')) b.setAttribute('aria-pressed', b.dataset.who === id); hero.visible = !R.isMap; if (cur) mount(); showNpcs();
 }
+function addRide(t, at) { const d = RIDES[t], b = new Kit(); d.make(b); const obj = b.group(); world.add(obj); const r = { t, d, obj, at: [...at], lean: 0 }; rides.push(r); return r; }
 function showNpcs() { for (const n of npcs) n.p.visible = !n.only || n.only === state.who; }
 function mount() { state.mode = 'ride'; cur.obj.add(hero); hero.position.set(...cur.d.seat); hero.rotation.set(0, 0, 0); pose(hero, 'ride', 0); }
 function park() { if (cur) cur.at = [pos.x, pos.z, face]; cur = null; state.mode = 'walk'; speed = 0; scene.add(hero); }
@@ -89,7 +91,7 @@ function load(id) {
   if (world) { park(); scene.remove(world); world.traverse(o => { o.geometry?.dispose(); if (o.isInstancedMesh) o.dispose(); for (const m of [o.material].flat()) if (m && m !== solidMat && m !== litMat) { m.map?.dispose(); m.uniforms?.t?.value?.dispose?.(); m.dispose(); } }); }
   farMat = null; blades = null; fw.clear();
   R = REGIONS[id]; state.region = id; world = new THREE.Group(); scene.add(world);
-  const k = new Kit(70, true); R.build(k); world.add(k.group()); world.add(buildSigns(k.signs)); walls = k.walls;
+  const k = new Kit(70, true); R.build(k); buildLinks(k, id); world.add(k.group()); world.add(buildSigns(k.signs)); walls = k.walls;
   const wg = new THREE.BufferGeometry(); wg.setAttribute('position', new THREE.Float32BufferAttribute(k.wires, 3)); world.add(new THREE.LineSegments(wg, new THREE.LineBasicMaterial({ color: '#1d1b20' })));
   glows = buildGlows(k.halos, k.pools); world.add(glows.group); lamps = k.halos.filter(h => h.lamp);
   R.extra?.(world); waters = (R.waters || []).map(([x, z, w, d, y = -.42]) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2), waterMat(skyU, fogU, timeU)); m.material.uniforms.k.value = R.waterScale || 1; m.position.set(x, y, z); world.add(m); return m; });
@@ -107,7 +109,7 @@ function load(id) {
   for (const q of kinds) for (const m of q.g.children) m.count = q.n;
   walkers = []; for (const [x0, x1, z, n] of R.walkers || []) for (let i = 0; i < n; i++) { const p = person(extra(r), true); world.add(p); walkers.push({ p, x0, x1, x: x0 + r() * (x1 - x0), z: z + (r() - .5) * 1.6, d: r() > .5 ? 1 : -1, v: 1 + r() * .5, o: r() * 9 }); }
   npcs = (R.npc || []).map(n => { const p = person(CAST[n.who]); p.position.set(n.at[0], n.y || 0, n.at[1]); p.rotation.y = n.at[2]; world.add(p); return { ...n, p }; });
-  rides = (R.rides || [{ t: 'cub', at: R.cub }]).map(r => { const d = RIDES[r.t], b = new Kit(); d.make(b); const obj = b.group(); world.add(obj); return { d, obj, at: [...r.at], lean: 0 }; });
+  rides = []; for (const r of R.rides || [{ t: 'cub', at: R.cub }]) addRide(r.t, r.at);
   hero.visible = !R.isMap; showNpcs(); setPins(); cv.setAttribute('aria-label', 'Cảnh 3D ' + R.name);
   for (const b of document.querySelectorAll('[data-region]')) b.setAttribute('aria-pressed', b.dataset.region === id);
   $('placesec').hidden = !!R.isMap; $('placehead').textContent = 'Địa điểm ở ' + R.name; $('places').innerHTML = R.places.map(p => `<button data-place="${p.id}">${p.name}</button>`).join('') + '<button data-place="tren">Nhìn từ trên</button>'; $('when').textContent = R.when;
@@ -159,9 +161,22 @@ function enter(id, at) {
   $('load').textContent = id === 'map' ? 'Đang mở bản đồ...' : `Đang tới ${REGIONS[id].name}...`; $('load').hidden = false;
   setTimeout(() => { load(id); setTime(R.time, true); if (!R.isMap) lastRegion = id; land(); $('load').hidden = true; hud(); }, 40);
 }
+// chạy qua cổng cuối đường: sang tỉnh kế, giữ nguyên xe đang chạy
+let moving = false;
+function travel(l) {
+  if (moving) return; moving = true; const from = state.region, t = cur && !cur.d.boat ? cur.t : '', v = speed; $('load').textContent = `Đang ${l.text[0].toLowerCase() + l.text.slice(1)}...`; $('load').hidden = false;
+  setTimeout(() => {
+    load(l.to); setTime(R.time, true); lastRegion = l.to; const at = arrive(LINKS[l.to].find(q => q.to === from)); go({ id: '', at, pitch: .16, dist: 6.6 });
+    if (t) { const r = rides.find(q => q.t === t) || addRide(t, at); r.at = [...at]; getOn(r); speed = Math.min(v, 8); snapCam = true; } for (const o of traffic) if (Math.abs(o.x - at[0]) < 16) o.x += o.dir * 34; moving = false; $('load').hidden = true; hud(); note(`Đã tới ${R.name}. ${R.when}.`, 4000);
+  }, 40);
+}
+function checkLinks() {
+  let best = null; if (!orbit && !moving && !cur?.d.boat) for (const l of LINKS[state.region] || []) { const [d, s] = gap(l, pos.x, pos.z); if (d < 0 && s < l.hw + 4) return travel(l); if (d < 75 && s < 16 && Math.sin(face) * l.out[0] + Math.cos(face) * l.out[1] > .3) best = [l, d]; }
+  const e = $('exit'); e.hidden = !best; if (best) e.textContent = `${best[0].text} · ${Math.max(1, Math.round(best[1]))} m`;
+}
 function setPins() {
-  const box = $('pins'); box.textContent = ''; const list = R.isMap ? R.pins : R.places.filter(p => !p.to).map(p => ({ x: p.at[0], y: 4, z: p.at[1], text: p.name, kind: 'spot', go: p })); if (!R.isMap) list.unshift({ x: pos.x, y: 3, z: pos.z, text: 'Bạn ở đây', kind: 'me' });
-  pins = list.map(p => { const el = document.createElement(p.kind === 'town' || p.kind === 'me' ? 'span' : 'button'); el.className = 'pin ' + p.kind; el.textContent = p.kind === 'prov' && p.region === lastRegion ? p.text + ' · Bạn ở đây' : p.text; el.hidden = true; if (el.tagName === 'BUTTON') el.onclick = () => { if (p.go) return go(p.go); showCard(p); fly = { x: p.x, z: p.z, d: Math.min(orbit.d, p.kind === 'prov' ? 130 : 62), p: Math.min(pitch, .75) }; }; box.append(el); return { ...p, el, w: 0 }; });
+  const box = $('pins'); box.textContent = ''; const list = R.isMap ? R.pins : R.places.filter(p => !p.to).map(p => ({ x: p.at[0], y: 4, z: p.at[1], text: p.name, kind: 'spot', go: p })); if (!R.isMap) list.unshift({ x: pos.x, y: 3, z: pos.z, text: 'Bạn ở đây', kind: 'me' }, ...(LINKS[R.id] || []).map(l => ({ x: l.at[0], y: 9, z: l.at[1], text: l.text, kind: 'spot link', link: l })));
+  pins = list.map(p => { const el = document.createElement(p.kind === 'town' || p.kind === 'me' ? 'span' : 'button'); el.className = 'pin ' + p.kind; el.textContent = p.kind === 'prov' && p.region === lastRegion ? p.text + ' · Bạn ở đây' : p.text; el.hidden = true; if (el.tagName === 'BUTTON') el.onclick = () => { if (p.link) return travel(p.link); if (p.go) return go(p.go); showCard(p); fly = { x: p.x, z: p.z, d: Math.min(orbit.d, p.kind === 'prov' ? 130 : 62), p: Math.min(pitch, .75) }; }; box.append(el); return { ...p, el, w: 0 }; });
 }
 function showCard(p) { $('card').hidden = !p; if (!p) return; const v = PROV.find(q => q.id === p.region), b = $('cardgo'); $('cardname').textContent = p.text; $('cardtext').textContent = p.kind === 'prov' ? v.text : `${v.name}. ${REGIONS[v.id].when}.`; b.dataset.region = p.region; b.dataset.at = p.place || ''; b.textContent = p.place ? 'Vào chỗ này' : 'Vào ' + v.name; }
 function placePins() {
@@ -219,6 +234,7 @@ function drawMini(dt) {
   for (const p of R.places) if (!p.to) { const q = to(p.at[0], p.at[1]); if (inside(q)) { c.save(); c.translate(...q); c.rotate(Math.PI / 4); c.fillStyle = '#ffd23f'; c.strokeStyle = '#1d0a0c'; c.lineWidth = 2; c.fillRect(-4.5, -4.5, 9, 9); c.strokeRect(-4.5, -4.5, 9, 9); c.restore(); } }
   for (const n of npcs) if (n.p.visible) { const q = to(n.at[0], n.at[1]); if (inside(q)) dot(q, 4.5, '#ff5a4a'); }
   for (const v of rides) if (v !== cur) dot(edge(to(v.at[0], v.at[1])), 6, '#4fc3ff');
+  for (const l of LINKS[R.id] || []) { const w = to(l.at[0], l.at[1]), q = edge(w, 14); if (!l.on && !inside(w)) continue; c.save(); c.translate(...q); c.fillStyle = '#14905c'; c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.roundRect(-9, -9, 18, 18, 4); c.fill(); c.stroke(); c.beginPath(); c.moveTo(0, -5); c.lineTo(5, 3); c.lineTo(-5, 3); c.closePath(); c.fillStyle = '#fff'; c.fill(); c.restore(); }
   const nb = edge([px + s * 999, py - k * 999], 12); c.font = '800 13px "Be Vietnam Pro",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 4; c.strokeStyle = '#1d0a0c'; c.strokeText('B', ...nb); c.fillStyle = '#fff'; c.fillText('B', ...nb);
   c.save(); c.translate(px, py); c.rotate(Math.PI - face + yaw); c.beginPath(); c.moveTo(0, -11); c.lineTo(8, 8); c.lineTo(0, 4); c.lineTo(-8, 8); c.closePath(); c.lineJoin = 'round'; c.lineWidth = 4; c.strokeStyle = '#1d0a0c'; c.stroke(); c.fillStyle = '#fff'; c.fill(); c.restore();
 }
@@ -264,7 +280,7 @@ function step(dt) {
   light(1 - Math.exp(-dt * 2.6)); if (glows) glows.scale.value = renderer.domElement.height / (2 * Math.tan(cam.fov * Math.PI / 360));
   if ((tick = (tick + 1) % 20) === 1) { const s = lamps.map(l => [l.p.distanceToSquared(pos), l]).sort((x, y) => x[0] - y[0]); spots.forEach((l, i) => { if (s[i]) { l.position.copy(s[i][1].p); l.position.y -= .4; l.color.set(s[i][1].color); } }); hud(); }
   for (const l of spots) l.intensity = R.isMap ? 0 : now.night * 42;
-  cam.updateMatrixWorld(); placePins(); drawMini(dt);
+  cam.updateMatrixWorld(); placePins(); drawMini(dt); checkLinks();
 }
 let talk = null, tick = 0; const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ground = (x, z) => R.ground ? R.ground(x, z) : Math.abs(z) > 11 && Math.abs(z) < 15 ? .16 : 0;
@@ -284,6 +300,6 @@ async function start(saved) {
   $('load').hidden = true; note(matchMedia('(pointer:coarse)').matches ? 'Kéo nút tròn để đi, chạm bản đồ nhỏ để mở bản đồ lớn' : 'WASD để đi, E lên xuống xe, M mở bản đồ', 6000); let last = performance.now(); if (window.__shot) return; renderer.setAnimationLoop(t => { const dt = Math.min(.05, (t - last) / 1000); last = t; step(dt); renderer.render(scene, cam); });
 }
 const hot = window.claude?.hot; hot?.snapshot?.(() => ({ who: state.who, time: state.time, region: state.region, pos: pos.toArray(), face }));
-window.game = { state, scene, cam, renderer, pos, go, act, setHero, setTime, step, load, enter, above, keys, get orbit() { return orbit; }, get rides() { return rides; }, get R() { return R; }, view(o) { Object.assign(this, o); if (o.yaw !== undefined) yaw = o.yaw; if (o.pitch !== undefined) pitch = o.pitch; if (o.dist) dist = o.dist; snapCam = true; } };
+window.game = { state, scene, cam, renderer, pos, go, act, setHero, setTime, step, load, enter, above, keys, get orbit() { return orbit; }, travel, get speed() { return speed; }, get rides() { return rides; }, get R() { return R; }, view(o) { Object.assign(this, o); if (o.yaw !== undefined) yaw = o.yaw; if (o.pitch !== undefined) pitch = o.pitch; if (o.dist) dist = o.dist; snapCam = true; } };
 const boot = d => start(d).catch(e => { console.error(e); $('load').textContent = 'Không dựng được cảnh 3D trên trình duyệt này. Hãy thử mở bằng Chrome hoặc Edge trên máy tính.'; });
 if (hot?.ready) hot.ready(boot); else boot(hot?.data);

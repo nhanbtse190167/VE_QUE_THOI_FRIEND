@@ -5,7 +5,7 @@ import { still, extra } from './people.js';
 import { rng } from './kit.js';
 const Y = x => B.hump(x, -470, -395, -205, -128, 11);
 export default {
-  id: 'tiengiang', name: 'Tiền Giang', when: 'Ngày 28 Tết', time: 'day', bounds: [-440, 205, -46, 100], range: [-560, 240], aerial: [-120, 0, 20, 240, .95], far: null,
+  id: 'tiengiang', name: 'Tiền Giang', when: 'Ngày 28 Tết', time: 'day', bounds: [-505, 205, -46, 100], range: [-560, 240], aerial: [-120, 0, 20, 240, .95], far: null,
   rides: [{ t: 'cub', at: [44, -10.6, -1.2] }],
   places: [{ id: 'hutieu', name: 'Quán hủ tiếu', at: [52, -7.6, Math.PI - .2], pitch: .06, dist: 9 }, { id: 'langhoa', name: 'Làng hoa Mỹ Phong', at: [-30, 21, .2], pitch: .24, dist: 7.5 }, { id: 'xehoa', name: 'Xe chở hoa', at: [2, 34, 1.2], pitch: .16 }, { id: 'mythuan', name: 'Cầu Mỹ Thuận', at: [-150, -4, -Math.PI / 2], pitch: .02, dist: 8 }, { id: 'giuacau', name: 'Giữa cầu', at: [-300, -5.4, -Math.PI / 2 - .5], pitch: .1, dist: 8 }],
   zones: [[-600, -130, -20, 20, 'Cầu Mỹ Thuận'], [30, 74, -40, -8, 'Quán hủ tiếu cô Thắm'], [-120, 26, 10, 100, 'Làng hoa Mỹ Phong'], [-600, 240, -50, 100, 'Quốc lộ 1, Mỹ Tho']],

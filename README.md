@@ -27,4 +27,5 @@ Game dùng module JavaScript nên phải mở qua một máy chủ nhỏ, bấm 
 - `js/kit.js`, `js/props.js`, `js/parts.js`: bộ khối dựng nhà, cây, cầu, ghe
 - `js/people.js`: nhân vật và xe
 - `js/saigon.js`, `longan.js`, `tiengiang.js`, `cantho.js`, `baclieu.js`, `camau.js`: từng tỉnh
+- `js/links.js`: cổng nối đường giữa các tỉnh
 - `js/map.js`: bản đồ lớn
