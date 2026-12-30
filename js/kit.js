@@ -41,6 +41,9 @@ litMat.onBeforeCompile = s => {
 
 export class Kit {
   constructor(chunk = 0, low = false) { this.chunk = chunk; this.low = low; this.m = new THREE.Matrix4(); this.b = {}; this.walls = []; this.halos = []; this.pools = []; this.signs = []; this.wires = []; this.em = []; }
+  // cảnh chia theo ô để chỉ vẽ chỗ nhìn thấy; dấu ~ là chi tiết nhỏ, chỉ hiện khi tới gần
+  cell(x, z) { const c = this.near ? this.chunk / 2 : this.chunk; return this.chunk ? '|' + Math.floor(x / c) + ',' + Math.floor(z / c) + (this.near ? '~' : '') : ''; }
+  detail(fn) { const old = this.near; this.near = true; fn(this); this.near = old; return this; }
   // vật có chi tiết nhỏ (người, xe, đồ cúng): dùng vân mịn thay cho vân đất đá
   soft(fn) { const old = this.fine; this.fine = true; fn(this); this.fine = old; return this; }
   at(x, y, z, ry, fn) { const old = this.m; this.m = old.clone().multiply(L.compose(P.set(x, y, z), Q.setFromEuler(EU.set(0, ry, 0)), S.set(1, 1, 1))); fn(this); this.m = old; }
@@ -49,7 +52,7 @@ export class Kit {
   add(geo, x, y, z, sx, sy, sz, color, o = {}) {
     L.compose(P.set(x, y, z), Q.setFromEuler(EU.set(o.rx || 0, o.ry || 0, o.rz || 0)), S.set(sx, sy, sz));
     M.multiplyMatrices(this.m, L); NM.getNormalMatrix(M);
-    const key = (o.lit ? 'lit' : this.fine ? 'fine' : 'solid') + (this.chunk ? '|' + Math.floor(M.elements[12] / this.chunk) : '');
+    const key = (o.lit ? 'lit' : this.fine ? 'fine' : 'solid') + this.cell(M.elements[12], M.elements[14]);
     const b = this.b[key] || (this.b[key] = { p: [], n: [], c: [] });
     const src = (this.low && LOW[geo] || GEO[geo]).attributes, gp = src.position.array, gn = src.normal.array; C.set(color);
     for (let i = 0; i < gp.length; i += 3) {
@@ -60,7 +63,7 @@ export class Kit {
   }
   // tấm có hình tự vẽ trong mặt phẳng xy, dày về hai phía z; half(x) là nửa bề dày. flat: nằm ngang, dày xuống dưới. side ±1: chỉ một vách ở z = ±half(x), dày t vào trong
   poly(pts, half, color, o = {}) {
-    const w = typeof half === 'function' ? half : () => half, key = (o.lit ? 'lit' : this.fine ? 'fine' : 'solid') + (this.chunk ? '|' + Math.floor(this.m.elements[12] / this.chunk) : ''), b = this.b[key] || (this.b[key] = { p: [], n: [], c: [] }); C.set(color);
+    const w = typeof half === 'function' ? half : () => half, key = (o.lit ? 'lit' : this.fine ? 'fine' : 'solid') + this.cell(this.m.elements[12], this.m.elements[14]), b = this.b[key] || (this.b[key] = { p: [], n: [], c: [] }); C.set(color);
     let q = pts.map(([x, y]) => new THREE.Vector2(x, y)); if (THREE.ShapeUtils.isClockWise(q)) q.reverse();
     const at = (v, s) => (o.flat ? new THREE.Vector3(v.x, (o.y || 0) + (s > 0 ? 0 : -2 * w(v.x)), -v.y) : new THREE.Vector3(v.x, v.y, o.side ? o.side * (w(v.x) - (s === o.side ? 0 : o.t)) : (o.z || 0) + s * w(v.x))).applyMatrix4(this.m);
     const tri = (a, c, d) => { N.subVectors(c, a).cross(V.subVectors(d, a)).normalize(); for (const v of [a, c, d]) { b.p.push(v.x, v.y, v.z); b.n.push(N.x, N.y, N.z); b.c.push(C.r, C.g, C.b); } };
@@ -72,7 +75,7 @@ export class Kit {
   // thân cong: ring(j) trả về vòng điểm [x, y, z] ngược chiều kim đồng hồ nhìn từ trên, color(j) là màu của đốt j
   loft(n, ring, color, lit = () => false) {
     let a = ring(0).map(p => new THREE.Vector3(...p)); for (let j = 1; j <= n; j++) {
-      const c = ring(j).map(p => new THREE.Vector3(...p)), key = (lit(j) ? 'lit' : this.fine ? 'fine' : 'solid') + (this.chunk ? '|' + Math.floor(this.m.elements[12] / this.chunk) : ''), b = this.b[key] || (this.b[key] = { p: [], n: [], c: [] }); NM.getNormalMatrix(this.m);
+      const c = ring(j).map(p => new THREE.Vector3(...p)), key = (lit(j) ? 'lit' : this.fine ? 'fine' : 'solid') + this.cell(this.m.elements[12], this.m.elements[14]), b = this.b[key] || (this.b[key] = { p: [], n: [], c: [] }); NM.getNormalMatrix(this.m);
       const m = a.length; for (let i = 0; i < m; i++) { C.set(color(j, i)); const q = (i + 1) % m, t = [a[i], a[q], c[q], a[i], c[q], c[i]]; N.subVectors(a[q], a[i]).cross(V.subVectors(c[q], a[i])).applyMatrix3(NM).normalize(); for (const v of t) { V.copy(v).applyMatrix4(this.m); b.p.push(V.x, V.y, V.z); b.n.push(N.x, N.y, N.z); b.c.push(C.r, C.g, C.b); } } a = c; }
     return this;
   }
@@ -102,33 +105,36 @@ export class Kit {
   }
   group(shadow = true) {
     const grp = new THREE.Group();
-    for (const key in this.b) { const lit = key.startsWith('lit'), me = new THREE.Mesh(this.geometry(key), lit ? litMat : this.chunk && key.startsWith('solid') ? worldMat : solidMat); me.castShadow = shadow && !lit; me.receiveShadow = !lit; grp.add(me); }
+    for (const key in this.b) { const lit = key.startsWith('lit'), me = new THREE.Mesh(this.geometry(key), lit ? litMat : this.chunk && key.startsWith('solid') ? worldMat : solidMat); me.castShadow = shadow && !lit; me.receiveShadow = !lit; if (key.endsWith('~')) { me.geometry.computeBoundingSphere(); me.userData.near = me.geometry.boundingSphere; } grp.add(me); }
     return grp;
   }
 }
 
 // Gom mọi bảng hiệu vào một tấm ảnh chung
 export function buildSigns(signs, W = 4096, H = 2048) {
-  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const cv = document.createElement('canvas'), late = [], MAX = W > 1000 ? 4096 : H;
   const c = cv.getContext('2d'), pos = [], uv = [], idx = []; let X = 0, Y = 0, row = 0;
   const cache = new Map();
   for (const s of [...signs].sort((a, b) => b.h * (b.o.res || 64) - a.h * (a.o.res || 64))) {
-    const res = s.o.res || 64, w = Math.min(W, Math.round(s.w * res)), h = Math.round(s.h * res), id = [s.text, w, h, JSON.stringify(s.o)].join('|');
+    const res = s.o.res || 64, w = Math.min(W, W > 1000 && s.w * res > 150 ? Math.round(s.w * res / 32) * 32 : Math.round(s.w * res)), h = Math.round(s.h * res), id = [s.text, w, h, JSON.stringify(s.o)].join('|');
     let r = cache.get(id);
     if (!r) {
       if (X + w > W) { X = 0; Y += row + 2; row = 0; }
-      if (Y + h > H) { console.warn('hết chỗ vẽ bảng hiệu', s.text); continue; }
-      r = [X, Y, w, h]; cache.set(id, r); drawSign(c, s, X, Y, w, h); X += w + 2; row = Math.max(row, h);
+      if (Y + h > MAX) { console.warn('hết chỗ vẽ bảng hiệu', s.text); continue; }
+      r = [X, Y, w, h]; cache.set(id, r); late.push([s, X, Y, w, h]); X += w + 2; row = Math.max(row, h);
     }
     const i = pos.length / 3;
-    for (const [px, py] of [[-.5, -.5], [.5, -.5], [.5, .5], [-.5, .5]]) { V.set(px * s.w, py * s.h, 0).applyMatrix4(s.m); pos.push(V.x, V.y, V.z); uv.push((r[0] + (px + .5) * r[2]) / W, 1 - (r[1] + (.5 - py) * r[3]) / H); }
+    for (const [px, py] of [[-.5, -.5], [.5, -.5], [.5, .5], [-.5, .5]]) { V.set(px * s.w, py * s.h, 0).applyMatrix4(s.m); pos.push(V.x, V.y, V.z); uv.push((r[0] + (px + .5) * r[2]) / W, r[1] + (.5 - py) * r[3]); }
     idx.push(i, i + 1, i + 2, i, i + 2, i + 3);
   }
+  // tấm ảnh chỉ cao vừa đủ chỗ cần
+  if (W > 1000) H = Math.max(256, Math.ceil((Y + row) / 256) * 256); cv.width = W; cv.height = H; for (const a of late) drawSign(c, ...a); for (let i = 1; i < uv.length; i += 2) uv[i] = 1 - uv[i] / H; buildSigns.h = H;
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
   return new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: t, transparent: true, alphaTest: .04 }));
 }
 function drawSign(c, s, x, y, w, h) {
+  if (s.o.draw) { c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip(); s.o.draw(c, x, y, w, h); c.restore(); return; }
   const { bg = '#c8201e', fg = '#ffe27a', sub, font = 'Be Vietnam Pro', weight = 800, border } = s.o;
   c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip(); if (bg !== 'none') { c.fillStyle = bg; c.fillRect(x, y, w, h); }
   if (border) { c.strokeStyle = border; c.lineWidth = Math.max(2, h * .06); c.strokeRect(x + h * .05, y + h * .05, w - h * .1, h - h * .1); }

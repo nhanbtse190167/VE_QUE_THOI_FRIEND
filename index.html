@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <title>Về Nhà Thôi Friend</title>
 <meta name="claude:search" content="Bối cảnh 3D low-poly của game Tết Về Nhà Thôi Friend: Sài Gòn, Long An, Tiền Giang, Cần Thơ, Bạc Liêu, Cà Mau và bản đồ bao quát cả tuyến đường. Người xem chọn anh N hoặc chị H, đi bộ, chạy xe Cub, đạp xe, đi ghe và vỏ lãi, đổi ngày đêm. Walkable low-poly 3D scenes and an overview map of a Lunar New Year trip from Saigon to Ca Mau.">
+<link rel="icon" type="image/png" href="img/logo.png">
+<link rel="apple-touch-icon" href="img/logo.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;700;800&display=swap">
 <style>
@@ -44,6 +46,9 @@ button:hover{background:#5d2026}button[aria-pressed=true]{background:var(--mai);
 #talk b{color:var(--do);display:block}#talk p{margin:2px 0 0;font-size:16px;text-wrap:pretty}
 #pad{display:none;position:fixed;left:18px;bottom:82px;width:116px;height:116px;border-radius:50%;background:#3a1216aa;border:2px solid var(--mai);touch-action:none}#nub{position:absolute;inset:35px;border-radius:50%;background:var(--mai)}
 #load{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:var(--do);color:var(--mai);font-weight:800;font-size:clamp(20px,4vw,34px);padding:24px}
+#poster{position:fixed;inset:0;z-index:5;background:#f7f0de;overflow:hidden}
+#poster img{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:min(150vw,155vh);height:auto;-webkit-mask:linear-gradient(90deg,#0000,#000 14%,#000 86%,#0000),linear-gradient(#0000,#000 11%,#000 90%,#0000);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,#0000,#000 14%,#000 86%,#0000),linear-gradient(#0000,#000 11%,#000 90%,#0000);mask-composite:intersect}
+#play{position:absolute;left:50%;bottom:max(5vh,24px);transform:translateX(-50%);min-width:220px;min-height:64px;padding:0 34px;border-radius:14px;background:var(--do);color:var(--mai);font-weight:800;font-size:26px;box-shadow:inset 0 0 0 3px var(--mai),0 6px 0 #7d1210}#play:hover:enabled{background:#e02c28}#play:active:enabled{transform:translate(-50%,4px);box-shadow:inset 0 0 0 3px var(--mai),0 2px 0 #7d1210}#play:focus-visible{outline-color:#3a1216}#play:disabled{background:#8d3a34;color:#ffe9b0;font-size:18px;cursor:wait}
 [hidden]{display:none!important}
 @media(pointer:coarse){#pad{display:block;left:22px;bottom:162px}#minibtn{width:164px;height:118px}.keys,#help{display:none}}
 @media(max-width:760px){#exit{top:96px;font-size:16px}#exit:not([hidden])~#note{top:148px}#zoom{top:62%}#card{top:auto;bottom:24px}button{padding:0 11px;font-size:14px}#minibtn{width:164px;height:118px}#card:not([hidden])~#zoom{top:42%}#note{width:max-content;max-width:calc(100% - 32px)}}
@@ -82,6 +87,7 @@ button:hover{background:#5d2026}button[aria-pressed=true]{background:var(--mai);
 <div id="zoom" role="group" aria-label="Phóng bản đồ" hidden><button data-zoom="+" aria-label="Phóng to">+</button><button data-zoom="-" aria-label="Thu nhỏ">−</button><button data-tilt="1" aria-label="Đổi góc nhìn thẳng đứng hoặc nghiêng">3D</button><button data-fit="vn">Cả nước</button><button data-fit="trip">Hành trình</button></div>
 <button id="minibtn" data-region="map" aria-label="Bản đồ nhỏ, bấm để mở bản đồ lớn"><canvas id="mini"></canvas></button>
 <button id="act">Tới chỗ xe Cub</button>
+<div id="poster"><img src="img/poster.jpg" width="1344" height="756" alt="Về Nhà Thôi Friend! Sài Gòn đến Cà Mau"><button id="play" disabled>Đang tải...</button></div>
 <div id="load">Đang dựng Sài Gòn chiều 27 Tết...</div>
 <script type="module" src="js/main.js"></script>
 </body>

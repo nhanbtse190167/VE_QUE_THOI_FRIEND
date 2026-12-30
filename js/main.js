@@ -72,7 +72,7 @@ function light(t) {
   for (const k of ['sd', 'gs', 'gh']) now[k] = (now[k] || new THREE.Vector3(...want[k])).lerp(new THREE.Vector3(...want[k]), t);
   for (const k of ['top', 'mid', 'bot', 'sc']) skyU[k].value.copy(now[k]); skyU.sd.value.copy(now.sd).normalize(); skyU.dem.value = now.night > .6 ? (now.night - .6) * 2.5 : 0;
   scene.fog.color.copy(now.fog); hemi.color.copy(now.hs); hemi.groundColor.copy(now.hg); hemi.intensity = now.hi * (envOn ? .38 + now.night * .16 : 1) * (orbit ? 1 + now.night * .7 : 1); sun.color.copy(now.sc); sun.intensity = now.si; glow.value = now.glow; renderer.toneMappingExposure = now.ex;
-  if (glows) glows.set(now.night, tier === 'cao'); if (farMat) farMat.emissive.copy(now.far).multiplyScalar(.55);
+  if (glows) glows.set(now.night, tier === 'cao'); if (farMat) farMat.emissive.copy(now.far).multiplyScalar(.55 * Math.max(.06, Math.min(1, (Math.min(...(R.far1 || [[1e5, 0]]).map(q => Math.hypot(q[0] - cam.position.x, q[1] - cam.position.z))) - 60) / 240)));
 }
 
 // ---- trạng thái
@@ -116,7 +116,7 @@ function load(id) {
   say(null); wake.clear(); if (world) { park(); scene.remove(world); world.traverse(o => { o.geometry?.dispose(); if (o.isInstancedMesh) o.dispose(); for (const m of [o.material].flat()) if (m && m !== solidMat && m !== litMat && m !== worldMat && m !== mirrors.mat) { m.map?.dispose(); m.uniforms?.t?.value?.dispose?.(); m.dispose(); } }); }
   farMat = null; blades = null; fw.clear();
   R = REGIONS[id]; state.region = id; world = new THREE.Group(); scene.add(world);
-  const k = new Kit(70, true); R.build(k); buildLinks(k, id); world.add(k.group()); world.add(buildSigns(k.signs)); walls = k.walls;
+  const k = new Kit(70, true); R.build(k); buildLinks(k, id); world.add(k.group()); world.add(buildSigns(k.signs)); walls = k.walls; nears = []; world.traverse(o => { if (o.userData.near) nears.push(o); }); lights = R.makeLights?.() || null; if (lights) world.add(lights.group);
   const wg = new THREE.BufferGeometry(); wg.setAttribute('position', new THREE.Float32BufferAttribute(k.wires, 3)); world.add(new THREE.LineSegments(wg, new THREE.LineBasicMaterial({ color: '#1d1b20' })));
   air.load(k.em); glows = buildGlows(k.halos, k.pools); world.add(glows.group); lamps = k.halos.filter(h => h.lamp);
   R.extra?.(world); waters = (R.waters || []).map(([x, z, w, d, y = -.42]) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2), waterMat(skyU, fogU, timeU)); m.material.uniforms.k.value = R.waterScale || 1; m.position.set(x, y, z); world.add(m); return m; });
@@ -125,12 +125,12 @@ function load(id) {
   if (R.far) { const f = new Kit(); R.far(f); farMat = new THREE.MeshStandardMaterial({ vertexColors: true, fog: false, roughness: 1 }); for (const key in f.b) world.add(new THREE.Mesh(f.geometry(key), key === 'lit' ? new THREE.MeshStandardMaterial().copy(litMat) : farMat)); world.children.slice(-1)[0].material.onBeforeCompile = litMat.onBeforeCompile; world.children.slice(-1)[0].material.fog = false; }
   // xe cộ chạy trên đường
   const r = rng(7), kinds = [], COL = ['#b7262b', '#2a2d33', '#e9e6de', '#2c5f9e', '#1f6f5c', '#7a7f86'];
-  for (let i = 0; i < 6; i++) kinds.push({ t: 'bike', g: instanced(b => { (i % 3 ? scooter : cub)(b, COL[i]); rider(b, r, i % 4); }, 30) });
-  for (const c of ['merc', 'hyundai', 'vf3', 'taxi', 'taxi']) kinds.push({ t: 'car', g: instanced(b => car(b, c), 12) });
-  for (const c of [['futa'], ['buyt']]) kinds.push({ t: 'car', bus: 1, g: instanced(b => coach(b, ...c), 6) });
+  for (let i = 0; i < 6; i++) kinds.push({ t: 'bike', g: instanced(b => { (i % 3 ? scooter : cub)(b, COL[i]); rider(b, r, i % 4); }, R.lanes?.length > 9 ? 46 : 30) });
+  for (const c of ['merc', 'hyundai', 'vf3', 'taxi', 'taxi']) kinds.push({ t: 'car', g: instanced(b => car(b, c), R.lanes?.length > 9 ? 18 : 12) });
+  for (const c of [['futa'], ['buyt']]) kinds.push({ t: 'car', bus: 1, g: instanced(b => coach(b, ...c), R.lanes?.length > 9 ? 9 : 6) });
   for (const q of kinds) { q.n = 0; world.add(q.g); } traffic = [];
   const [a, b] = R.range || [-200, 200], bk = kinds.filter(q => q.t === 'bike'), ck = kinds.filter(q => q.t === 'car');
-  for (const l of R.lanes || []) for (const [t, n] of [[bk, l.bikes], [ck, l.cars]]) for (let i = 0; i < n; i++) { const q = t[r() * t.length | 0]; if (q.n >= q.g.children[0].instanceMatrix.count) continue; traffic.push({ q, i: q.n++, x: a + (i + r() * .6) * (b - a) / n, z: l.z + (q.t === 'bike' ? (r() - .5) * 1.1 : 0), dir: l.dir, v: l.v * (.85 + r() * .3), s: l.v, len: q.bus ? 11.7 : q.t === 'car' ? 4.7 : 2, half: q.bus ? 1.34 : q.t === 'car' ? .95 : .42, l }); }
+  for (const l of R.lanes || []) for (const [t, n] of [[bk, l.bikes], [ck, l.cars]]) for (let i = 0; i < n; i++) { const q = t[r() * t.length | 0]; if (q.n >= q.g.children[0].instanceMatrix.count) continue; const [a0, b0] = l.range || [a, b], Z = l.ax === 'z'; if (Z && q.bus) continue; traffic.push({ q, i: q.n++, Z, u: a0 + (i + r() * .6) * (b0 - a0) / n, w: l.z + (q.t === 'bike' ? (r() - .5) * 1.1 : 0), a: a0, b: b0, stops: R.stopsOf?.(l) || [], get x() { return this.Z ? this.w : this.u; }, get z() { return this.Z ? this.u : this.w; }, get hx() { return this.Z ? this.half : this.len / 2; }, get hz() { return this.Z ? this.len / 2 : this.half; }, dir: l.dir, v: l.v * (.85 + r() * .3), s: l.v, len: q.bus ? 11.7 : q.t === 'car' ? 4.7 : 2, half: q.bus ? 1.34 : q.t === 'car' ? .95 : .42, l }); }
   for (const q of kinds) for (const m of q.g.children) m.count = q.n;
   walkers = []; for (const [x0, x1, z, n] of R.walkers || []) for (let i = 0; i < n; i++) { const p = person(extra(r), true); world.add(p); walkers.push({ p, x0, x1, x: x0 + r() * (x1 - x0), z: z + (r() - .5) * 1.6, d: r() > .5 ? 1 : -1, v: 1 + r() * .5, o: r() * 9 }); }
   npcs = (R.npc || []).map(n => { const p = person(CAST[n.who]); p.position.set(n.at[0], n.y || 0, n.at[1]); p.rotation.y = n.at[2]; world.add(p); const dot = npcDot(); p.add(dot); return { ...n, p, dot, home: [...n.at] }; });
@@ -145,7 +145,7 @@ function push(p, rad) { for (const w of walls) { if (w.up ? p.y < w.y0 - .4 : w.
   const b = R.bounds; p.x = Math.max(b[0], Math.min(b[1], p.x)); p.z = Math.max(b[2], Math.min(b[3], p.z)); }
 // thân xe đang chạy và người đứng, người đi bộ đều là vật cứng với người chơi
 function solid(p, rad) {
-  for (const t of traffic) { const dx = p.x - t.x, dz = p.z - t.z, ex = t.len / 2 + rad - Math.abs(dx), ez = t.half + rad - Math.abs(dz); if (ex <= 0 || ez <= 0) continue; if (ez < ex) p.z += ez * (dz < 0 ? -1 : 1); else p.x += ex * (dx < 0 ? -1 : 1); }
+  for (const t of traffic) { const dx = p.x - t.x, dz = p.z - t.z, ex = t.hx + rad - Math.abs(dx), ez = t.hz + rad - Math.abs(dz); if (ex <= 0 || ez <= 0) continue; if (ez < ex) p.z += ez * (dz < 0 ? -1 : 1); else p.x += ex * (dx < 0 ? -1 : 1); }
   const round = (x, z) => { const dx = p.x - x, dz = p.z - z, m = rad + .26, d = Math.hypot(dx, dz); if (d >= m) return; if (d < 1e-4) { p.x += m; return; } p.x = x + dx / d * m; p.z = z + dz / d * m; };
   for (const n of npcs) if (n.p.visible) round(n.at[0], n.at[1]); for (const w of walkers) round(w.x, w.z);
 }
@@ -208,7 +208,7 @@ function travel(l) {
   if (moving) return; moving = true; const from = state.region, t = cur && !cur.d.boat ? cur.t : '', v = speed; $('load').textContent = `Đang ${l.text[0].toLowerCase() + l.text.slice(1)}...`; $('load').hidden = false;
   setTimeout(() => {
     load(l.to); setTime(R.time, true); lastRegion = l.to; const at = arrive(LINKS[l.to].find(q => q.to === from)); go({ id: '', at, pitch: .16, dist: 6.6 });
-    if (t) { const r = rides.find(q => q.t === t) || addRide(t, at); r.at = [...at]; getOn(r); speed = Math.min(v, 8); snapCam = true; } for (const o of traffic) if (Math.abs(o.x - at[0]) < 16) o.x += o.dir * 34; moving = false; $('load').hidden = true; hud(); note(`Đã tới ${R.name}. ${R.when}.`, 4000);
+    if (t) { const r = rides.find(q => q.t === t) || addRide(t, at); r.at = [...at]; getOn(r); speed = Math.min(v, 8); snapCam = true; } for (const o of traffic) if (Math.abs(o.x - at[0]) < 16) o.u += o.dir * 34; moving = false; $('load').hidden = true; hud(); note(`Đã tới ${R.name}. ${R.when}.`, 4000);
   }, 40);
 }
 function checkLinks() {
@@ -309,12 +309,12 @@ function step(dt) { ran += dt; if (snapCam) cut = true;
   wake.step(dt, !!cur?.d.boat && !R.isMap, pos.x, pos.z, face, speed, -.42, cur?.d.wake);
   if (cur?.t === 'cub') odo += Math.abs(speed) * dt / 1000; for (const r of rides) r.gauge?.show(r === cur ? speed * 3.6 : 0, odo, dt, now.night);
   for (const r of rides) if (r !== cur) { r.obj.position.set(r.at[0], r.d.boat ? r.d.y + Math.sin(T * 1.5) * .03 : ground(r.at[0], r.at[1]) || 0, r.at[1]); r.obj.rotation.set(0, r.at[2], r.d.boat ? Math.sin(T * 1.1) * .012 : .1, 'YXZ'); }
-  const [a, b] = R.range || [-200, 200];
   // xe chạy trên đường: giữ khoảng cách với xe trước, phanh khi có người hoặc xe đậu chắn đầu, và không bao giờ lấn qua họ
-  const block = [{ x: pos.x, z: pos.z, r: cur ? cur.d.rad : .35, vx: Math.sin(face) * speed }]; if (R.isMap || cur?.d.boat) block.length = 0; for (const r of rides) if (r !== cur && !r.d.boat) block.push({ x: r.at[0], z: r.at[1], r: .6, vx: 0 }); for (const n of npcs) if (n.p.visible && Math.abs(n.at[1]) < 10) block.push({ x: n.at[0], z: n.at[1], r: .35, vx: 0 });
-  for (const t of traffic) { let lim = t.v, room = 1e9; for (const o of traffic) if (o !== t && o.l === t.l && Math.abs(o.z - t.z) < 1) { const d = (o.x - t.x) * t.dir - o.len / 2 - t.len / 2; if (d > -.4 && d < 9) { lim = Math.min(lim, Math.max(0, d - .8) * 1.4); room = Math.min(room, Math.max(0, d)); } }
-    for (const o of block) { if (Math.abs(o.z - t.z) > t.half + o.r + .12) continue; const d = (o.x - t.x) * t.dir - t.len / 2 - o.r; if (d < -o.r * 2 - .2 || d > 16) continue; lim = Math.min(lim, Math.sqrt(12 * Math.max(0, d - 1)) + Math.max(0, o.vx * t.dir)); room = Math.min(room, Math.max(0, d - .05)); }
-    t.s = lim < t.s ? Math.max(lim, t.s - 16 * dt) : mix(t.s, lim, Math.min(1, dt * 1.6)); t.x += t.dir * Math.min(t.s * dt, room); if (room < .1) t.s = 0; if (t.x > b) t.x = a; if (t.x < a) t.x = b; Q4.setFromAxisAngle(UP, t.dir * Math.PI / 2); if (R.slope) Q4.multiply(Q5.setFromAxisAngle(XX, -Math.atan((R.slope(t.x + 1) - R.slope(t.x - 1)) / 2 * t.dir))); M4.compose(P3.set(t.x, R.slope ? R.slope(t.x) : 0, t.z), Q4, !orbit && Math.abs(t.x - cam.position.x) < t.len / 2 + .5 && Math.abs(t.z - cam.position.z) < t.half + .5 && cam.position.y < (t.len > 6 ? 4.2 : 2.4) ? ZERO : ONE); for (const m of t.q.g.children) m.setMatrixAt(t.i, M4); }
+  const block = [{ x: pos.x, z: pos.z, r: cur ? cur.d.rad : .35, vx: Math.sin(face) * speed, vz: Math.cos(face) * speed }]; if (R.isMap || cur?.d.boat) block.length = 0; for (const r of rides) if (r !== cur && !r.d.boat) block.push({ x: r.at[0], z: r.at[1], r: .6, vx: 0 }); for (const n of npcs) if (n.p.visible && Math.abs(n.at[1]) < 10) block.push({ x: n.at[0], z: n.at[1], r: .35, vx: 0 });
+  lightT += dt; lights?.set(lightT); const sig = R.lightAt?.(lightT);
+  for (const t of traffic) { let lim = t.v, room = 1e9; if (sig && sig[+t.Z] < 2) for (const [c, h] of t.stops) { const d = (c - t.u) * t.dir - h - t.len / 2; if (d > (sig[+t.Z] ? 5 : -.6) && d < 24) { lim = Math.min(lim, Math.sqrt(9 * Math.max(0, d - .2))); room = Math.min(room, Math.max(0, d)); } } for (const o of traffic) if (o !== t && o.l === t.l && Math.abs(o.w - t.w) < 1) { const d = (o.u - t.u) * t.dir - o.len / 2 - t.len / 2; if (d > -.4 && d < 9) { lim = Math.min(lim, Math.max(0, d - .8) * 1.4); room = Math.min(room, Math.max(0, d)); } }
+    for (const o of block) { const ou = t.Z ? o.z : o.x, ow = t.Z ? o.x : o.z; if (Math.abs(ow - t.w) > t.half + o.r + .12) continue; const d = (ou - t.u) * t.dir - t.len / 2 - o.r; if (d < -o.r * 2 - .2 || d > 16) continue; lim = Math.min(lim, Math.sqrt(12 * Math.max(0, d - 1)) + Math.max(0, ((t.Z ? o.vz : o.vx) || 0) * t.dir)); room = Math.min(room, Math.max(0, d - .05)); }
+    t.s = lim < t.s ? Math.max(lim, t.s - 16 * dt) : mix(t.s, lim, Math.min(1, dt * 1.6)); t.u += t.dir * Math.min(t.s * dt, room); if (room < .1) t.s = 0; if (t.u > t.b) t.u = t.a; if (t.u < t.a) t.u = t.b; Q4.setFromAxisAngle(UP, t.Z ? t.dir > 0 ? 0 : Math.PI : t.dir * Math.PI / 2); if (R.slope) Q4.multiply(Q5.setFromAxisAngle(XX, -Math.atan((R.slope(t.x + 1) - R.slope(t.x - 1)) / 2 * t.dir))); M4.compose(P3.set(t.x, R.slope ? R.slope(t.x) : 0, t.z), Q4, !orbit && Math.abs(t.x - cam.position.x) < t.hx + .5 && Math.abs(t.z - cam.position.z) < t.hz + .5 && cam.position.y < (t.len > 6 ? 4.2 : 2.4) ? ZERO : ONE); for (const m of t.q.g.children) m.setMatrixAt(t.i, M4); }
   for (const t of new Set(traffic.map(t => t.q))) for (const m of t.g.children) m.instanceMatrix.needsUpdate = true;
   for (const w of walkers) { const wait = Math.abs(pos.z - w.z) < .75 && (pos.x - w.x) * w.d > 0 && (pos.x - w.x) * w.d < (cur ? 1.5 : 1); if (!wait) w.x += w.d * w.v * dt; if (w.x > w.x1) w.d = -1; if (w.x < w.x0) w.d = 1; w.p.position.set(w.x, ground(w.x, w.z), w.z); w.p.rotation.y = w.d * Math.PI / 2; w.p.visible = Math.hypot(w.x - pos.x, w.z - pos.z) < 110; pose(w.p, 'walk', T + w.o, wait ? 0 : w.v * 1.4); }
   for (const n of npcs) { if (n.only && n.only !== state.who) { if (talk === n) say(null); continue; } const gone = cur?.d.driver === n.who; n.p.visible = !gone; if (gone) continue; const d = Math.hypot(n.at[0] - pos.x, n.at[1] - pos.z), close = !orbit && (d < 4.2 || talk === n); if (close) n.p.rotation.y = turn(n.p.rotation.y, Math.atan2(pos.x - n.at[0], pos.z - n.at[1]), Math.min(1, dt * 4)); pose(n.p, close ? 'wave' : 'walk', T, 0); n.dot.visible = talk !== n && !orbit; n.dot.position.y = 2.12 + (still ? 0 : Math.sin(T * 2.6) * .04); n.dot.scale.setScalar(Math.max(1, Math.min(3.2, cam.position.distanceTo(n.p.position) * .11))); }
@@ -337,7 +337,7 @@ function step(dt) { ran += dt; if (snapCam) cut = true;
   // nắng đi theo người chơi
   const c = orbit ? tgt : pos, ext = R.isMap ? Math.round(Math.max(40, Math.min(300, orbit.d * .9)) / 20) * 20 : orbit ? 150 : 60; if (sun.shadow.camera.right !== ext) { Object.assign(sun.shadow.camera, { left: -ext, right: ext, top: ext, bottom: -ext, far: ext * 4 + 120 }); sun.shadow.camera.updateProjectionMatrix(); } sun.target.position.set(Math.round(c.x / 2) * 2, 0, Math.round(c.z / 2) * 2); sun.position.copy(sun.target.position).addScaledVector(skyU.sd.value, ext * 2 + 40);
   light(1 - Math.exp(-dt * 2.6)); bakeSky(dt); if (glows) glows.scale.value = renderer.domElement.height / (2 * Math.tan(cam.fov * Math.PI / 360));
-  if ((tick = (tick + 1) % 20) === 1) { const s = lamps.map(l => [l.p.distanceToSquared(pos), l]).sort((x, y) => x[0] - y[0]); spots.forEach((l, i) => { if (s[i]) { l.position.copy(s[i][1].p); l.position.y -= .4; l.color.set(s[i][1].color); } }); hud(); }
+  if ((tick = (tick + 1) % 20) === 1) { const s = lamps.map(l => [l.p.distanceToSquared(pos), l]).sort((x, y) => x[0] - y[0]); const lim = tier === 'nhe' ? 55 : tier === 'vua' ? 80 : 110; for (const o of nears) { const q = o.userData.near; o.visible = !orbit && Math.hypot(q.center.x - cam.position.x, q.center.z - cam.position.z) - q.radius < lim; } spots.forEach((l, i) => { if (s[i]) { l.position.copy(s[i][1].p); l.position.y -= .4; l.color.set(s[i][1].color); } }); hud(); }
   for (const l of spots) l.intensity = R.isMap ? 0 : now.night * 42;
   cam.updateMatrixWorld(); placePins(); placeTalk(); drawMini(dt); checkLinks();
 }
@@ -366,7 +366,7 @@ function hud() {
 }
 function size() { const w = innerWidth, h = innerHeight; renderer.setPixelRatio(Math.min(devicePixelRatio, tier === 'nhe' ? 1 : tier === 'cao' ? 1.5 : 1.3)); renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); lens(); if (tier === 'cao') { post ||= makePost(renderer); post.size(cv.width, cv.height); } }
 // ---- mức đồ họa. Cao: đủ mọi thứ. Vừa: bỏ ambient occlusion. Nhẹ: bỏ thêm vân, trời phản chiếu, hạt và làm bóng đơn giản
-let ran = 0, cut = true, post = null, tier = 'vua', auto = true, slow = { t: 0, n: 0 };
+let lights = null, lightT = 0, nears = [], ran = 0, cut = true, post = null, tier = 'vua', auto = true, slow = { t: 0, n: 0 };
 function setTier(id) {
   if (id === 'cao' && !renderer.extensions.has('EXT_color_buffer_float') && !renderer.extensions.has('EXT_color_buffer_half_float')) id = 'vua'; tier = id; const nhe = id === 'nhe'; slow = { t: -2, n: 0 };
   noiseU.uAmt.value = nhe ? 0 : 1; envOn = !nhe; if (nhe) scene.environment = null; else { envDirty = true; envWait = 0; if (envRT) scene.environment = envRT.texture; }
@@ -379,14 +379,18 @@ function draw() { for (const r of rides) if (r.gauge) { const on = r === cur && 
 function watch(dt) { if (!auto || tier === 'nhe' || document.hidden || dt > 2.5) return; slow.t += dt; if (slow.t < 0) return; slow.n++; if (slow.t < 4) return; const fps = slow.n / slow.t; slow = { t: 0, n: 0 }; if (fps < 27) { setTier(tier === 'cao' ? 'vua' : 'nhe'); note('Máy chạy hơi chậm nên đã giảm đồ họa xuống mức ' + (tier === 'vua' ? 'Vừa' : 'Nhẹ') + '. Đổi lại trong Menu', 5000); } }
 addEventListener('resize', size);
 
+// poster mở đầu: dựng cảnh xong mới cho bấm, bấm rồi game mới chạy. Trong lúc chờ, phím bấm không tác động vào game
+function waitPlay() { const p = $('poster'), b = $('play'); b.disabled = false; b.textContent = '▶ PLAY'; b.focus({ preventScroll: true }); return new Promise(ok => b.addEventListener('click', () => { p.hidden = true; ok(); cv.focus?.({ preventScroll: true }); }, { once: true })); }
+for (const e of ['keydown', 'keyup']) addEventListener(e, v => { if (!$('poster').hidden) v.stopImmediatePropagation(); }, true);
+
 async function start(saved) {
   try { await Promise.race([Promise.all(['800 40px "Be Vietnam Pro"', '700 40px "Be Vietnam Pro"'].map(f => document.fonts.load(f, 'ẠẾÂƯ'))), new Promise(q => setTimeout(q, 2500))]); } catch { /* dùng phông có sẵn */ }
   $('regs').innerHTML = PROV.map(p => `<button data-region="${p.id}">${p.name}</button>`).join('');
   let q = saved?.tier; if (saved?.tier) auto = false; q ||= matchMedia('(pointer:coarse)').matches ? 'vua' : 'cao'; R = REGIONS[saved?.region] || saigon; setTier(q); setHero(saved?.who || 'N'); load(R.id); setView(saved?.view === 1 ? 1 : 3); setBlur(saved?.blur !== false); if (!R.isMap) lastRegion = R.id; setTime(saved?.time || R.time, true); R.isMap ? above() : go(R.places[0]);
   if (saved?.pos && !R.isMap && ground(saved.pos[0], saved.pos[2]) !== null) { pos.set(...saved.pos); face = saved.face; yaw = face + Math.PI; }
-  $('load').hidden = true; note(matchMedia('(pointer:coarse)').matches ? 'Kéo nút tròn để đi, chạm vào nhân vật để nói chuyện' : 'WASD để đi, E lên xuống xe, bấm vào nhân vật để nói chuyện', 6000); let last = performance.now(); if (window.__shot) return; renderer.setAnimationLoop(t => { const raw = (t - last) / 1000, dt = Math.min(.05, raw); last = t; step(dt); draw(); watch(raw); });
+  $('load').hidden = true; if (saved?.pos || window.__shot) $('poster').hidden = true; else { draw(); await waitPlay(); } note(matchMedia('(pointer:coarse)').matches ? 'Kéo nút tròn để đi, chạm vào nhân vật để nói chuyện' : 'WASD để đi, E lên xuống xe, bấm vào nhân vật để nói chuyện', 6000); let last = performance.now(); if (window.__shot) return; renderer.setAnimationLoop(t => { const raw = (t - last) / 1000, dt = Math.min(.05, raw); last = t; step(dt); draw(); watch(raw); });
 }
 const hot = window.claude?.hot; hot?.snapshot?.(() => ({ who: state.who, time: state.time, region: state.region, tier: auto ? '' : tier, view: state.view, blur: state.blur, pos: pos.toArray(), face }));
-window.game = { get traffic() { return traffic; }, draw, setTier, state, scene, cam, renderer, pos, go, act, setHero, setTime, step, load, enter, above, setView, keys, get orbit() { return orbit; }, travel, get speed() { return speed; }, get rides() { return rides; }, get R() { return R; }, view(o) { Object.assign(this, o); if (o.yaw !== undefined) yaw = o.yaw; if (o.pitch !== undefined) pitch = o.pitch; if (o.dist) dist = o.dist; snapCam = true; } };
-const boot = d => start(d).catch(e => { console.error(e); $('load').textContent = 'Không dựng được cảnh 3D trên trình duyệt này. Hãy thử mở bằng Chrome hoặc Edge trên máy tính.'; });
+window.game = { get lightT() { return lightT; }, get traffic() { return traffic; }, draw, setTier, state, scene, cam, renderer, pos, go, act, setHero, setTime, step, load, enter, above, setView, keys, get orbit() { return orbit; }, travel, get speed() { return speed; }, get rides() { return rides; }, get R() { return R; }, view(o) { Object.assign(this, o); if (o.yaw !== undefined) yaw = o.yaw; if (o.pitch !== undefined) pitch = o.pitch; if (o.dist) dist = o.dist; snapCam = true; } };
+const boot = d => start(d).catch(e => { console.error(e); $('poster').hidden = true; $('load').hidden = false; $('load').textContent = 'Không dựng được cảnh 3D trên trình duyệt này. Hãy thử mở bằng Chrome hoặc Edge trên máy tính.'; });
 if (hot?.ready) hot.ready(boot); else boot(hot?.data);

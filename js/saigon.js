@@ -6,6 +6,8 @@ import { airblade } from './airblade.js';
 import { gateOne, gateTwo, ticketHall } from './benxe.js';
 import { still, extra, scooter, coach } from './people.js';
 import { rng } from './kit.js';
+import { xeNuocMia, xeCom } from './xehang.js';
+import { trungTam, groundTT, zonesTT, placesTT, walkersTT, lanesTT, stopsOf, lightAt, makeLights, LM, BT } from './trungtam.js';
 
 // cầu thang lên lầu dãy trọ, toạ độ tính từ giữa mặt tiền (60, -92): bậc chạy dọc theo x, lên tới chiếu nghỉ rồi rẽ vào hành lang
 const TOP = 3.52, S0 = 8.2, S1 = 13.3, Z0 = 1.6, Z1 = 3.1, BAL = '#3a6b78';
@@ -28,35 +30,35 @@ function stairs(k) {
 export default {
   // y là độ cao đang đứng, để cùng một chỗ phân biệt được dưới đất và trên lầu
   ground(x, z, y = 0) {
-    const u = x - 60, v = z + 92;
+    if (x > 205) return groundTT(x, z); if (z < -100 || z > 92) return null; const u = x - 60, v = z + 92;
     if (u > S0 && u < S1 && v > Z0 && v < Z1) { const h = Math.min(TOP, (u - S0) / (S1 - S0) * TOP + .1); if (y > h - .7) return h; }
     if (y > 2.9 && Math.abs(u) < 15.2 && v > -.2 && v < (u > S1 - .05 ? Z1 + .1 : Z0 + .02)) return TOP;
     return Math.abs(z) > 11 && Math.abs(z) < 15 ? .16 : 0;
   },
-  id: 'saigon', petals: .8, name: 'Sài Gòn', when: 'Tối 27 Tết', time: 'dusk', spawn: [60, -72, 0], cub: [63.6, -80, .5], bounds: [-212, 196, -100, 92],
+  id: 'saigon', petals: .8, name: 'Sài Gòn', when: 'Tối 27 Tết', time: 'dusk', spawn: [60, -72, 0], cub: [63.6, -80, .5], bounds: [-212, 494, -169, 122],
   // nơi có thể nhảy tới: [x, z, hướng nhìn]
   places: [
     { id: 'tro', name: 'Phòng trọ', at: [59.6, -83.6, Math.PI - .2], dist: 5.6 }, { id: 'xehu', name: 'Xe Air Blade hư', at: [51, -85.9, Math.PI + .2], pitch: .3, dist: 2.2, tall: 4.6 }, { id: 'hem', name: 'Hẻm nhỏ', at: [60.2, -11.6, Math.PI] }, { id: 'duong', name: 'Đường lớn', at: [34, -12.9, Math.PI / 2 - .12] },
-    { id: 'benxe', name: 'Bến xe', at: [-5, .1, 0], pitch: .03, dist: 6.5 }, { id: 'cong1', name: 'Cổng số 1', at: [28.6, 5.4, .06], pitch: 0, dist: 4.6 }, { id: 'nhaga', name: 'Phòng vé', at: [-4, 41, 1.15], pitch: .1, dist: 5 }, { id: 'quoclo', name: 'Ra Quốc lộ 1', at: [-104, -8.6, -Math.PI / 2], pitch: .08 },
+    { id: 'benxe', name: 'Bến xe', at: [-5, .1, 0], pitch: .03, dist: 6.5 }, { id: 'cong1', name: 'Cổng số 1', at: [28.6, 5.4, .06], pitch: 0, dist: 4.6 }, { id: 'nhaga', name: 'Phòng vé', at: [-4, 41, 1.15], pitch: .1, dist: 5 }, { id: 'quoclo', name: 'Ra Quốc lộ 1', at: [-104, -8.6, -Math.PI / 2], pitch: .08 }, ...placesTT,
   ],
   // vùng: x0, x1, z0, z1, tên
-  zones: [[-36, 28, 37, 51, 'Phòng vé Bến xe Miền Tây'], [-45, 37, 15, 92, 'Bến xe Miền Tây'], [44, 76, -100, -76, 'Dãy trọ chú Tân'], [56, 65, -76, -15, 'Hẻm nhỏ Bình Tân'], [-120, -46, 11, 15.5, 'Chợ hoa Xuân'], [-260, -110, -100, 92, 'Hướng ra Quốc lộ 1'], [-110, 200, -100, 92, 'Đường Kinh Dương Vương']],
+  zones: [[-36, 28, 37, 51, 'Phòng vé Bến xe Miền Tây'], [-45, 37, 15, 92, 'Bến xe Miền Tây'], [44, 76, -100, -76, 'Dãy trọ chú Tân'], [56, 65, -76, -15, 'Hẻm nhỏ Bình Tân'], [-120, -46, 11, 15.5, 'Chợ hoa Xuân'], [-260, -110, -100, 92, 'Hướng ra Quốc lộ 1'], [-110, 205, -100, 92, 'Đường Kinh Dương Vương'], ...zonesTT],
   aerial: [10, 0, 5, 118], indoor: [-36, 28, 35, 51], room: [55, 60, -98.2, -91.9],
   npc: [{ who: 'Tan', at: [62.2, -79.2, -.9], name: 'Chú Tân', say: 'Lấy chiếc Cub của chú đi. Về nhà thôi, friend!' }, { who: 'Loan', at: [-20.6, 25.4, .25], name: 'Chị Loan', say: 'Uống nước mía không em? Về quê hả, chị gửi cái này cho má chị với.' }],
-  walkers: [[-90, 40, -13, 5], [70, 190, -13, 3], [-100, -50, 13, 3], [40, 180, 13, 3], [-40, 30, 24, 4]],
-  lanes: [{ z: -2.6, dir: -1, bikes: 15, cars: 0, v: 7 }, { z: -4.4, dir: -1, bikes: 15, cars: 0, v: 6.2 }, { z: -7.6, dir: -1, bikes: 0, cars: 9, v: 5.2 }, { z: 2.8, dir: 1, bikes: 8, cars: 0, v: 8 }, { z: 4.6, dir: 1, bikes: 7, cars: 0, v: 7 }, { z: 7.8, dir: 1, bikes: 0, cars: 6, v: 7.5 }],
-  range: [-235, 235],
+  walkers: [[-90, 40, -13, 5], [70, 190, -13, 3], [-100, -50, 13, 3], [40, 180, 13, 3], [-40, 30, 24, 4], ...walkersTT],
+  lanes: [{ z: -2.6, dir: -1, bikes: 24, cars: 0, v: 7 }, { z: -4.4, dir: -1, bikes: 24, cars: 0, v: 6.2 }, { z: -7.6, dir: -1, bikes: 0, cars: 14, v: 5.2 }, { z: 2.8, dir: 1, bikes: 16, cars: 0, v: 8 }, { z: 4.6, dir: 1, bikes: 15, cars: 0, v: 7 }, { z: 7.8, dir: 1, bikes: 0, cars: 11, v: 7.5 }, ...lanesTT], far1: [LM, BT], stopsOf, lightAt, makeLights,
+  range: [-235, 610],
   build(k) {
     const r = rng(2027), R = (a, b) => a + r() * (b - a);
     // ---- nền, đường, vỉa hè
-    k.box(0, -1.2, 0, 1100, 1, 1100, '#8d8674'); k.box(0, -.2, 0, 900, .2, 22, '#4b4a4e'); k.box(-142, -.2, 0, 16, .21, 300, '#4b4a4e');
-    for (const s of [-1, 1]) for (const [a, b] of [[-450, -150], [-134, 450]]) { const w = b - a, c = (a + b) / 2; k.box(c, -.2, s * 13, w, .36, 4, '#b9ab97'); k.box(c, -.2, s * 11.1, w, .4, .25, '#e4dcc8'); }
+    k.box(0, -1.2, 0, 1100, 1, 1100, '#8d8674'); k.box(-27, -.2, 0, 846, .2, 22, '#4b4a4e'); k.box(-142, -.2, 0, 16, .21, 300, '#4b4a4e');
+    for (const s of [-1, 1]) for (const [a, b] of [[-450, -150], [-134, 206]]) { const w = b - a, c = (a + b) / 2; k.box(c, -.2, s * 13, w, .36, 4, '#b9ab97'); k.box(c, -.2, s * 11.1, w, .4, .25, '#e4dcc8'); }
     for (let x = -440; x < 440; x += 1.6) if (x > -132 && x < 200) for (const s of [-1, 1]) k.box(x, .161, s * 13, .05, .002, 3.7, '#a3957f');
-    for (let x = -230; x < 230; x += 7) if (x < -152 || x > -132) for (const z of [-6, 6]) k.box(x, .005, z, 3, .012, .14, '#e8e4d8');
-    for (const [a, b] of [[-230, -152], [-132, -14], [-2, 52], [68, 230]]) { k.box((a + b) / 2, 0, 0, b - a, .28, .7, '#cfc8b8'); for (let x = a + 1; x < b; x += 2.4) bui(k, r, x, .52, 0, 1.25, r() > .7); k.wall((a + b) / 2, 0, b - a, .7, .8); }
+    for (let x = -230; x < 208; x += 7) if (x < -152 || x > -132) for (const z of [-6, 6]) k.box(x, .005, z, 3, .012, .14, '#e8e4d8');
+    for (const [a, b] of [[-230, -152], [-132, -14], [-2, 52], [68, 218]]) { k.box((a + b) / 2, 0, 0, b - a, .28, .7, '#cfc8b8'); for (let x = a + 1; x < b; x += 2.4) bui(k, r, x, .52, 0, 1.25, r() > .7); k.wall((a + b) / 2, 0, b - a, .7, .8); }
     for (const x0 of [-130, -10, 57]) for (let i = 0; i < 11; i++) k.box(x0 + 2, .006, -10 + i * 2, 3.4, .012, 1.05, '#efece2');
     // ---- dãy nhà mặt tiền phía bắc, chừa miệng hẻm
-    const row = (a, b, z, ry) => { let x = a; while (x < b - 3) { const w = Math.min(R(4, 6.2), b - x); nhaPho(k, r, x + w / 2, z, ry, w, 2 + (r() * 2.5 | 0)); x += w; } };
+    const row = (a, b, z, ry) => { let x = a; while (x < b - 3) { const w = Math.min(R(4, 6.2), b - x); nhaPho(k, r, x + w / 2, z, ry, w, 2 + (r() * 2.5 | 0), { side: (x === a ? -1 : x + w > b - 3 ? 1 : 0) * (ry ? -1 : 1) }); x += w; } };
     row(-132, 57.6, -15, 0); row(63, 205, -15, 0); row(-230, -152, -15, 0); row(-132, -44, 15, Math.PI); row(36, 205, 15, Math.PI); row(-230, -152, 15, Math.PI);
     for (let x = -126; x < 200; x += 13) if (Math.abs(x - 60) > 5 && x > -108) { cay(k, r, x, -11.9, R(7.5, 9.5)); if (x < -46 || x > 38) cay(k, r, x + 5, 12.4, R(7.5, 9.5)); }
     for (const [a, b] of [[-128, -48], [40, 196]]) for (let x = a, i = 0; x < b; x += 7, i++) if (Math.abs(x - 96) > 3 && Math.abs(x + 62) > 3) dayGiang(k, r, x, -15, 15, 8.6 + (i % 3) * .3, i % 2);
@@ -113,7 +115,7 @@ export default {
     k.at(-4, 0, 37, 0, () => ticketHall(k, r));
     // sân trước
     P.crowd(k, r, -32, 26, 20, 28, 20); P.parked(k, r, 12, 18.6, 0, 9); P.parked(k, r, -42, 18.6, 0, 8);
-    P.cart(k, r, -20, 24, .25, 'NƯỚC MÍA 10K', { c: '#3d8f5a', roof: '#f2c63c', food: '#a8c43a' }); P.umbrella(k, -22.2, 23.6, '#2f8f5a'); for (const s of [[-23.2, 26], [-18, 27]]) P.table(k, r, s[0], s[1]); P.cart(k, r, 16, 29, -.3, 'CƠM HỘP 25K', { c: '#e5a32c', roof: '#c8302b' });
+    xeNuocMia(k, r, -20, 24, .25); P.umbrella(k, -23.2, 26, '#2f8f5a'); for (const s of [[-23.2, 26], [-18, 27]]) P.table(k, r, s[0], s[1]); xeCom(k, r, 16, 29, -.3);
     for (const x of [-34, 24]) P.lamp(k, x, 17, 0, 8);
     // sân đậu xe khách
     const RT = ['CÀ MAU', 'BẠC LIÊU', 'CẦN THƠ', 'MỸ THO', 'CÀ MAU', 'LONG AN'];
@@ -130,10 +132,11 @@ export default {
 
     // ---- nhà phía sau và phố xa
     const free = (x, zz) => !(x > 38 && x < 84 && zz < 0 && zz > -104) && !(x > -52 && x < 44 && zz > 0 && zz < 99) && Math.abs(x + 142) > 15;
-    for (let x = -235; x < 235; x += 13) for (let q = 37; q < 150; q += 14) for (const s of [-1, 1]) if (free(x, s * q) && r() > .12) P.block(k, r, x + R(-1, 1), s * q, R(8, 12), R(9, 12), R(5, 14) + q * .05 + (r() > .93 ? 16 : 0));
-    for (let i = 0; i < 90; i++) { const a = r() * 6.28, q = R(260, 460), x = Math.cos(a) * q, zz = Math.sin(a) * q; if (Math.abs(zz) > 24) P.block(k, r, x, zz, R(14, 26), R(14, 26), R(12, 46), P.pick(r, ['#b7b3b0', '#a9adb5', '#c4b7a6', '#9fa9b5'])); }
+    for (let x = -235; x < 235; x += 13) for (let q = 37; q < 150; q += 14) for (const s of [-1, 1]) if (x < 204 && free(x, s * q) && r() > .12) P.block(k, r, x + R(-1, 1), s * q, R(8, 12), R(9, 12), R(5, 14) + q * .05 + (r() > .93 ? 16 : 0));
+    for (let i = 0; i < 90; i++) { const a = r() * 6.28, q = R(260, 460), x = Math.cos(a) * q, zz = Math.sin(a) * q; if (Math.abs(zz) > 24 && !(x > 195 && Math.abs(zz) < 250)) P.block(k, r, x, zz, R(14, 26), R(14, 26), R(12, 46), P.pick(r, ['#b7b3b0', '#a9adb5', '#c4b7a6', '#9fa9b5'])); }
+    trungTam(k, r);
   },
-  far(k) { // Landmark 81 và Bitexco: đặt gần hơn thật để luôn thấy từ đường lớn
-    k.at(430, 0, -118, .35, () => B.landmark81(k, { bare: 1 })); k.at(420, 0, 62, 2.5, () => B.bitexco(k, { bare: 1 }));
+  far(k) { // Landmark 81 và Bitexco: chạy xe tới được, nhìn thấy từ đường lớn
+    k.at(LM[0], 0, LM[1], LM[2], () => B.landmark81(k, { bare: 1 })); k.at(BT[0], 0, BT[1], BT[2], () => B.bitexco(k, { bare: 1 }));
   },
 };

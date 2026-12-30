@@ -3,6 +3,7 @@ import * as P from './props.js';
 import * as B from './parts.js';
 import { still, extra } from './people.js';
 import { rng } from './kit.js';
+import { thanhLong } from './thanhlong.js';
 const path = z => -40 + Math.sin(z * .05) * 5; // lối đất vào nhà bà Sáu
 export default {
   id: 'longan', flies: 1, name: 'Long An', when: 'Đêm 27 Tết', time: 'night', bounds: [-205, 205, -46, 118], range: [-240, 240], aerial: [-30, 0, 30, 130],
@@ -28,12 +29,12 @@ export default {
     // ruộng lúa phía bắc
     for (let i = 0; i < 16; i++) for (let j = 0; j < 4; j++) k.box(-225 + i * 30, -.19, -42 - j * 30, 28.4, .1, 28.4, P.pick(r, ['#8fae4e', '#a3b957', '#7fa046', '#c2b45a'])); for (let i = 0; i < 9; i++) { k.add('dome', R(-200, 200), 0, -R(36, 80), 4, 4.6, 4, '#d9b75f'); }
     // ruộng thanh long: trụ, nhánh, đèn
-    for (let x = -196; x < 26; x += 3.6) for (let z = 15; z < 116; z += 3.6) {
+    for (let x = -196; x < 26; x += 4.4) for (let z = 15; z < 116; z += 4.4) {
       const px = path(z); if (Math.abs(x - px) < 3 || (x > -66 && x < -16 && z > 74)) continue; const near = x > -90 && x < 10 && z < 80;
-      k.box(x, 0, z, .16, 1.55, .16, '#a39a8a'); k.add('ring', x, 1.58, z, .75, .75, .8, '#8b8378', { rx: Math.PI / 2 }); const n = near ? 8 : 5; for (let i = 0; i < n; i++) { const a = i / n * 6.283 + r() * .5; k.at(x, 0, z, a, () => { k.add('box', .34, 1.72, 0, .72, .11, .11, '#5c9a48', { rz: .15 }); k.add('box', .82, 1.3, 0, .12, 1 + r() * .3, .12, i % 2 ? '#4c8a40' : '#66a550', { rz: .2 }); if (near && r() > .55) { k.add('ball', .95, .78, 0, .24, .32, .24, '#e0366a'); k.add('cone', .95, 1, 0, .16, .2, .16, '#8dbb4a'); } }); }
-      if ((Math.round(x / 3.6) + Math.round(z / 3.6)) % 2 === 0) { const lx = x + 1.8; k.cyl(lx, 0, z, .025, 2.25, '#6b5a45'); k.add('ball', lx, 2.3, z, .17, .22, .17, '#fff0b8', { lit: 1 }); k.halo(lx, 2.3, z, 3.4, '#ffc24a', near); if (r() > .35) k.pool(lx, z, 3.6, '#ff9e2e', -.17); }
+      thanhLong(k, r, x, z, x > -72 && x < -8 && z < 62 && Math.abs(x - px) < 17);
+      if ((Math.round((x + 196) / 4.4) + Math.round((z - 15) / 4.4)) % 2 === 0) { const lx = x + 2.2; k.cyl(lx, 0, z, .025, 2.25, '#6b5a45'); k.add('ball', lx, 2.3, z, .17, .22, .17, '#fff0b8', { lit: 1 }); k.halo(lx, 2.3, z, 3.4, '#ffc24a', near); if (r() > .35) k.pool(lx, z, 3.6, '#ff9e2e', -.17); }
     }
-    for (let z = 15; z < 116; z += 7.2) k.wire([-196, 2.35, z], [26, 2.35, z], .12, 1, 0, r);
+    for (let z = 15; z < 116; z += 8.8) k.wire([-196, 2.35, z], [26, 2.35, z], .12, 1, 0, r);
     for (let z = 8; z < 84; z += .8) k.at(path(z), 0, z, 0, () => k.box(0, -.2, 0, 3.6, .23, .84, '#b58c5c')); k.at(-40, 0, 11, 0, () => { for (const s of [-2.4, 2.4]) { k.cyl(s, 0, 0, .12, 3.6, '#7a4a33'); } k.sign('VƯỜN THANH LONG BÀ SÁU', 0, 3.4, -.1, 5.4, .8, { ry: Math.PI, bg: '#e0366a', fg: '#fff' }); k.sign('ĐI ĐƯỜNG BÌNH AN', 0, 3.4, .1, 5.4, .8, { bg: '#e0366a', fg: '#fff' }); });
     // sân và nhà bà Sáu
     k.box(-41, -.2, 96, 48, .23, 42, '#bd9a6c'); B.countryHouse(k, r, -41, 101, Math.PI, 12, { text: 'XUÂN ĐINH MÙI' }); for (let i = 0; i < 9; i++) B.crate(k, -52 + (i % 3) * .85, 89 + (i / 3 | 0) * .7, '#e0366a', i % 3 === 1 ? .42 : 0); for (let i = 0; i < 6; i++) B.crate(k, -52 + (i % 3) * .85, 89 + (i / 3 | 0) * .7, '#e0366a');

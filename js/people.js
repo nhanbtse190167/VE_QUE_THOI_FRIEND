@@ -13,8 +13,8 @@ import { person, pose, still, HIP } from './nguoi.js';
 export { person, pose, still, HIP };
 
 export const CAST = {
-  N: { shirt: '#2d5f94', shirt2: '#1c3f68', pants: '#39404d', style: 'part', jacket: true, backpack: '#3c5049', shoes: '#f3f0e8' },
-  H: { fem: true, shirt: '#e6b437', shirt2: '#c9952a', pants: '#4a6b96', style: 'pony', hoodie: true, duffel: true, hair: '#2a1a14', skin: '#f0c09c', scale: .955 },
+  N: { shirt: '#2d5f94', shirt2: '#1c3f68', pants: '#39404d', style: 'part', jacket: true, backpack: '#3c5049', ridehat: '#d9452e', shoes: '#f3f0e8' },
+  H: { fem: true, shirt: '#e6b437', shirt2: '#c9952a', pants: '#4a6b96', style: 'pony', hoodie: true, duffel: true, ridehat: '#d9452e', hair: '#2a1a14', skin: '#f0c09c', scale: .955 },
   Tan: { old: 1, shirt: '#8c2f36', collar: '#f1e6d2', pants: '#6b6350', shorts: true, shortSleeve: true, style: 'thin', skin: '#c98f66', shoes: '#c98f66', sole: '#2a5ea8' },
   Loan: { fem: true, shirt: '#6fa3c8', collar: '#ffffff', pants: '#2c2f3a', style: 'bun', hat: 'nonla', skin: '#dca47c', shortSleeve: true, scale: .95 },
 };
