@@ -1,20 +1,21 @@
 // Sài Gòn: hẻm trọ Bình Tân, đường Kinh Dương Vương, bến xe Miền Tây, hướng ra Quốc lộ 1.
 import * as P from './props.js';
 import * as B from './parts.js';
-import { gateTwo, ticketHall } from './benxe.js';
+import { airblade } from './airblade.js';
+import { gateOne, gateTwo, ticketHall } from './benxe.js';
 import { still, extra, scooter, coach } from './people.js';
 import { rng } from './kit.js';
 
 export default {
-  id: 'saigon', name: 'Sài Gòn', when: 'Tối 27 Tết', time: 'dusk', spawn: [60, -72, 0], cub: [63.6, -80, .5], bounds: [-212, 196, -100, 92],
+  id: 'saigon', petals: .8, name: 'Sài Gòn', when: 'Tối 27 Tết', time: 'dusk', spawn: [60, -72, 0], cub: [63.6, -80, .5], bounds: [-212, 196, -100, 92],
   // nơi có thể nhảy tới: [x, z, hướng nhìn]
   places: [
-    { id: 'tro', name: 'Phòng trọ', at: [59.6, -83.6, Math.PI - .2], dist: 5.6 }, { id: 'hem', name: 'Hẻm nhỏ', at: [60.2, -11.6, Math.PI] }, { id: 'duong', name: 'Đường lớn', at: [34, -12.9, Math.PI / 2 - .12] },
-    { id: 'benxe', name: 'Bến xe', at: [-5, .1, 0], pitch: .03, dist: 6.5 }, { id: 'nhaga', name: 'Phòng vé', at: [-4, 41, 1.15], pitch: .1, dist: 5 }, { id: 'quoclo', name: 'Ra Quốc lộ 1', at: [-104, -8.6, -Math.PI / 2], pitch: .08 },
+    { id: 'tro', name: 'Phòng trọ', at: [59.6, -83.6, Math.PI - .2], dist: 5.6 }, { id: 'xehu', name: 'Xe Air Blade hư', at: [51, -85.9, Math.PI + .2], pitch: .3, dist: 2.2, tall: 4.6 }, { id: 'hem', name: 'Hẻm nhỏ', at: [60.2, -11.6, Math.PI] }, { id: 'duong', name: 'Đường lớn', at: [34, -12.9, Math.PI / 2 - .12] },
+    { id: 'benxe', name: 'Bến xe', at: [-5, .1, 0], pitch: .03, dist: 6.5 }, { id: 'cong1', name: 'Cổng số 1', at: [28.6, 5.4, .06], pitch: 0, dist: 4.6 }, { id: 'nhaga', name: 'Phòng vé', at: [-4, 41, 1.15], pitch: .1, dist: 5 }, { id: 'quoclo', name: 'Ra Quốc lộ 1', at: [-104, -8.6, -Math.PI / 2], pitch: .08 },
   ],
   // vùng: x0, x1, z0, z1, tên
   zones: [[-36, 28, 37, 51, 'Phòng vé Bến xe Miền Tây'], [-45, 37, 15, 92, 'Bến xe Miền Tây'], [44, 76, -100, -76, 'Dãy trọ chú Tân'], [56, 65, -76, -15, 'Hẻm nhỏ Bình Tân'], [-120, -46, 11, 15.5, 'Chợ hoa Xuân'], [-260, -110, -100, 92, 'Hướng ra Quốc lộ 1'], [-110, 200, -100, 92, 'Đường Kinh Dương Vương']],
-  aerial: [10, 0, 5, 118], room: [55, 60, -98.2, -91.9],
+  aerial: [10, 0, 5, 118], indoor: [-36, 28, 35, 51], room: [55, 60, -98.2, -91.9],
   npc: [{ who: 'Tan', at: [62.2, -79.2, -.9], name: 'Chú Tân', say: 'Lấy chiếc Cub của chú đi. Về nhà thôi, friend!' }, { who: 'Loan', at: [-20.6, 25.4, .25], name: 'Chị Loan', say: 'Uống nước mía không em? Về quê hả, chị gửi cái này cho má chị với.' }],
   walkers: [[-90, 40, -13, 5], [70, 190, -13, 3], [-100, -50, 13, 3], [40, 180, 13, 3], [-40, 30, 24, 4]],
   lanes: [{ z: -2.6, dir: -1, bikes: 15, cars: 0, v: 7 }, { z: -4.4, dir: -1, bikes: 15, cars: 0, v: 6.2 }, { z: -7.6, dir: -1, bikes: 0, cars: 9, v: 5.2 }, { z: 2.8, dir: 1, bikes: 8, cars: 0, v: 8 }, { z: 4.6, dir: 1, bikes: 7, cars: 0, v: 7 }, { z: 7.8, dir: 1, bikes: 0, cars: 6, v: 7.5 }],
@@ -32,7 +33,7 @@ export default {
     const row = (a, b, z, ry) => { let x = a; while (x < b - 3) { const w = Math.min(R(4, 6.2), b - x); P.house(k, r, x + w / 2, z, ry, w, 2 + (r() * 3.6 | 0)); x += w; } };
     row(-132, 57.6, -15, 0); row(63, 205, -15, 0); row(-230, -152, -15, 0); row(-132, -44, 15, Math.PI); row(36, 205, 15, Math.PI); row(-230, -152, 15, Math.PI);
     for (let x = -126; x < 200; x += 13) if (Math.abs(x - 60) > 5 && x > -108) { P.tree(k, r, x, -11.9, R(6.5, 9)); if (x < -46 || x > 38) P.tree(k, r, x + 5, 12.4, R(6.5, 9)); }
-    for (let x = -122; x < 200; x += 27) { if (Math.abs(x - 60) > 4) P.lamp(k, x, -11.6, 0); if (Math.abs(x + 9) > 14) P.lamp(k, x + 13, 11.6, Math.PI); }
+    for (let x = -122; x < 200; x += 27) { if (Math.abs(x - 60) > 4) P.lamp(k, x, -11.6, 0); if (Math.abs(x + 9) > 14) P.lamp(k, x + 13 === 26 ? 21.5 : x + 13, 11.6, Math.PI); }
     P.poles(k, r, -130, 200, -14.1, 22); P.poles(k, r, -130, -44, 14.2, 21.5); P.poles(k, r, 38, 200, 14.2, 22);
     k.at(96, 0, 0, Math.PI / 2, () => P.banner(k, r, -9, 9, 7.4, 0, 'XUÂN ĐINH MÙI 2027')); k.at(-62, 0, 0, Math.PI / 2, () => P.banner(k, r, -9, 9, 7.4, 0, 'CHÚC MỪNG NĂM MỚI'));
     for (const x of [96, -62]) for (const s of [-1, 1]) { k.cyl(x, 0, s * 9.6, .1, 8.3, '#9aa0a5'); for (let i = 0; i < 4; i++) P.lantern(k, x, 6.2, s * (1.5 + i * 2.1), 1.1); }
@@ -71,14 +72,16 @@ export default {
         k.box(1.4, .75, -5.3, 1.7, .06, 1, '#a87447'); for (const s of [-.75, .75]) k.box(1.4 + s, .06, -5.3, .07, .7, .9, '#7a5433'); k.wall(1.4, -5.3, 1.7, 1, 1); k.box(1.1, .95, -5.55, .85, .52, .05, '#1b1d22'); k.box(1.1, .98, -5.52, .78, .44, .03, '#7cd0ff', { lit: 1 }); k.box(1.95, .95, -5.6, .55, .38, .04, '#7cf0b0', { lit: 1 }); k.box(1.1, .82, -5.15, .7, .03, .24, '#2b2e35'); k.box(1.1, .06, -4.3, .5, .5, .5, '#2f3540'); k.box(1.1, .55, -4.08, .5, .6, .08, '#2f3540'); k.halo(1.1, 1.2, -5.3, 1.6, '#7cd0ff');
         k.sign('27\nTHÁNG CHẠP', -.1, 1.95, -5.93, .7, .8, { bg: '#ffffff', fg: '#c8161d', res: 130 }); k.box(1.9, .06, -2.6, .7, 1.9, 1, '#c9a26a'); k.wall(1.9, -2.6, .8, 1, 2); P.pot(k, -1.9, -1, 'mai', .8, .06); k.box(.3, .06, -2.6, .55, .7, .4, '#3f5a52'); k.box(.3, .7, -2.6, .5, .12, .36, '#7a8b5c'); k.box(0, 3.1, -3, 1.4, .06, .14, '#fff5d8', { lit: 1 }); k.halo(0, 2.9, -3, 4, '#ffe0a0', true); k.pool(0, -3, 4, '#ffcf80', .1); });
     });
-    k.at(52.5, 0, -88.6, -.5, () => { scooter(k, '#3a3f48', true); k.wall(0, 0, .8, 1.6, 1.1); }); k.sign('XE HƯ', 52.5, 1.55, -88.1, .8, .32, { bg: '#ffffff', fg: '#c8161d', res: 110 });
+    k.at(52.5, 0, -88.3, .95, () => k.soft(airblade)); k.wall(52.5, -88.3, 1.9, 1.4, 1.2);
+    // vệt nhớt, bảng báo hư, hộp đồ nghề
+    k.add('tube', 52.2, .012, -87.9, .6, .004, .4, '#4a423c'); k.cyl(52, 0, -89.35, .03, 1.5, '#7a5a3c'); k.sign('XE HƯ', 52, 1.62, -89.31, .8, .34, { bg: '#ffffff', fg: '#c8161d', res: 110 }); k.box(51.3, 0, -87.7, .36, .18, .2, '#b7262b'); k.box(51.3, .18, -87.7, .2, .03, .03, '#3a3d42');
     P.table(k, r, 67, -82); still(k, 67.7, -82, -1.57, extra(r), .34); k.add('tube', 70.6, 3, -88.4, .2, 6, .2, '#777'); P.tree(k, r, 71.4, -80, 7.5); P.pot(k, 64.2, -89.6, 'mai', 1.7); P.pot(k, 53.7, -89.6, 'mai', 1.7); P.pot(k, 49, -78, 'quat', 1.3); for (let i = 0; i < 6; i++) P.pot(k, 46, -80 - i * 1.4, i % 2 ? 'cuc' : 'cucdo'); k.halo(60, 4.6, -90.2, 6, '#ffbf70', true); k.pool(60, -87, 7, '#ffa856');
     k.wire([58.1, 7, -62], [55, 6.4, -90], .9, 8, .6, r);
 
     // ---- bến xe Miền Tây
     k.box(-4, -.2, 52, 82, .24, 82, '#9b958b'); for (let i = 0; i < 10; i++) k.box(-44 + i * 9, .045, 24, .06, .003, 18, '#837d73');
     for (const [a, b] of [[-45, -13], [5, 24], [34, 37]]) { k.box((a + b) / 2, 0, 15.4, b - a, .9, .4, '#d8c39a'); for (let x = a + .3; x < b; x += .6) k.box(x, .9, 15.4, .06, 1.1, .06, '#2f6fa0'); k.box((a + b) / 2, 1.95, 15.4, b - a, .08, .1, '#2f6fa0'); k.wall((a + b) / 2, 15.4, b - a, .5, 2); }
-    k.at(-4, 0, 15.4, 0, () => gateTwo(k, r));
+    k.at(-4, 0, 15.4, 0, () => gateTwo(k, r)); k.at(29, 0, 15.4, 0, () => gateOne(k));
     // nhà ga
     k.at(-4, 0, 37, 0, () => ticketHall(k, r));
     // sân trước
@@ -86,8 +89,8 @@ export default {
     P.cart(k, r, -20, 24, .25, 'NƯỚC MÍA 10K', { c: '#3d8f5a', roof: '#f2c63c', food: '#a8c43a' }); P.umbrella(k, -22.2, 23.6, '#2f8f5a'); for (const s of [[-23.2, 26], [-18, 27]]) P.table(k, r, s[0], s[1]); P.cart(k, r, 16, 29, -.3, 'CƠM HỘP 25K', { c: '#e5a32c', roof: '#c8302b' });
     for (const x of [-34, 24]) P.lamp(k, x, 17, 0, 8);
     // sân đậu xe khách
-    const CO = [['#f3f0e6', '#d8352b'], ['#e8542f', '#f7d64a'], ['#f3f0e6', '#2b7a4b'], ['#2f74b5', '#f3f0e6'], ['#f3f0e6', '#e5a32c'], ['#c8302b', '#f3f0e6']], RT = ['CÀ MAU', 'BẠC LIÊU', 'CẦN THƠ', 'MỸ THO', 'CÀ MAU', 'LONG AN'];
-    for (let i = 0; i < 7; i++) { const x = -38 + i * 11; k.at(x, 0, 71, Math.PI, () => { const c = CO[i % 6]; if (i === 3) return; coach(k, c[0], c[1]); k.sign('SÀI GÒN - ' + RT[i % 6], 0, 3.1, 5.68, 1.8, .3, { bg: '#111', fg: '#ffb52e', res: 120 }); k.sign('SÀI GÒN - ' + RT[i % 6], 1.29, 1.18, 0, 6, .32, { ry: Math.PI / 2, bg: c[1], fg: '#ffffff' }); k.wall(0, 0, 2.6, 11.4, 3.6); }); k.box(x + 5.5, 0, 61, .3, 4.4, .3, '#8a949b'); k.box(x + 5.5, .001, 71, .14, .05, 13, '#efece2'); P.crowd(k, r, x + 2, x + 8, 58, 63, 4); }
+    const CO = [['#f3f0e6', '#d8352b'], ['futa'], ['#f3f0e6', '#2b7a4b'], ['#2f74b5', '#f3f0e6'], ['#f3f0e6', '#e5a32c'], ['#c8302b', '#f3f0e6']], RT = ['CÀ MAU', 'BẠC LIÊU', 'CẦN THƠ', 'MỸ THO', 'CÀ MAU', 'LONG AN'];
+    for (let i = 0; i < 7; i++) { const x = -38 + i * 11; k.at(x, 0, 71, Math.PI, () => { const c = CO[i % 6]; if (i === 3) return; coach(k, c[0], c[1], RT[i % 6]); if (c[0] !== 'futa') k.sign('SÀI GÒN - ' + RT[i % 6], 0, 3.1, 5.68, 1.8, .3, { bg: '#111', fg: '#ffb52e', res: 120 }); if (c[0] !== 'futa') k.sign('SÀI GÒN - ' + RT[i % 6], 1.29, 1.18, 0, 6, .32, { ry: Math.PI / 2, bg: c[1], fg: '#ffffff' }); k.wall(0, 0, 2.6, 11.4, 3.6); }); k.box(x + 5.5, 0, 61, .3, 4.4, .3, '#8a949b'); k.box(x + 5.5, .001, 71, .14, .05, 13, '#efece2'); P.crowd(k, r, x + 2, x + 8, 58, 63, 4); }
     k.add('box', -4, 4.6, 61, 82, .16, 6.5, '#3b8cc2', { rx: -.07 }); for (let i = 0; i < 6; i++) { k.halo(-38 + i * 14, 4.2, 61, 6, '#ffe0b0', true); k.pool(-38 + i * 14, 62, 7, '#ffbf78'); }
     k.box(-45, 0, 54, .3, 3, 78, '#d8c39a'); k.wall(-45, 54, .5, 78, 3); k.box(37, 0, 54, .3, 3, 78, '#d8c39a'); k.wall(37, 54, .5, 78, 3); k.box(-4, 0, 92, 82, 3, .3, '#d8c39a');
 

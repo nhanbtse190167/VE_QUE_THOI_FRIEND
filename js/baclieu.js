@@ -4,7 +4,7 @@ import * as B from './parts.js';
 import { still, extra } from './people.js';
 import { rng } from './kit.js';
 export default {
-  id: 'baclieu', name: 'Bạc Liêu', when: 'Trưa 29 Tết', time: 'day', bounds: [-205, 205, -46, 122], range: [-240, 240], aerial: [-10, 0, 70, 190, 2.7],
+  id: 'baclieu', flies: 1, name: 'Bạc Liêu', when: 'Trưa 29 Tết', time: 'day', bounds: [-205, 205, -46, 122], range: [-240, 240], aerial: [-10, 0, 70, 190, 2.7],
   rides: [{ t: 'bike', at: [9.4, 27, -2.4] }],
   places: [{ id: 'ruongmuoi', name: 'Ruộng muối', at: [-22, 30, .5], pitch: .16, dist: 7 }, { id: 'xetai', name: 'Xe tải lún bùn', at: [9, 19, .45], pitch: .12 }, { id: 'quatgio', name: 'Hàng quạt gió', at: [-60, 104, -.35], pitch: -.04, dist: 7 }, { id: 'nhaco', name: 'Nhà cổ Bạc Liêu', at: [110, -6, Math.PI + .1], pitch: .08, dist: 8 }],
   zones: [[-240, 240, -50, 12, 'Quốc lộ 1, Bạc Liêu'], [-240, 240, 96, 125, 'Bờ biển quạt gió'], [-240, 240, 12, 96, 'Ruộng muối chú Tám']],

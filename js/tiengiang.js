@@ -3,9 +3,10 @@ import * as P from './props.js';
 import * as B from './parts.js';
 import { still, extra } from './people.js';
 import { rng } from './kit.js';
+import { quayHuTieu } from './hutieu.js';
 const Y = x => B.hump(x, -470, -395, -205, -128, 11);
 export default {
-  id: 'tiengiang', name: 'Tiền Giang', when: 'Ngày 28 Tết', time: 'day', bounds: [-505, 205, -46, 100], range: [-560, 240], aerial: [-120, 0, 20, 240, .95], far: null,
+  id: 'tiengiang', flies: 1, petals: 1, name: 'Tiền Giang', when: 'Ngày 28 Tết', time: 'day', bounds: [-505, 205, -46, 100], range: [-560, 240], aerial: [-120, 0, 20, 240, .95], far: null,
   rides: [{ t: 'cub', at: [44, -10.6, -1.2] }],
   places: [{ id: 'hutieu', name: 'Quán hủ tiếu', at: [52, -7.6, Math.PI - .2], pitch: .06, dist: 9 }, { id: 'langhoa', name: 'Làng hoa Mỹ Phong', at: [-30, 21, .2], pitch: .24, dist: 7.5 }, { id: 'xehoa', name: 'Xe chở hoa', at: [2, 34, 1.2], pitch: .16 }, { id: 'mythuan', name: 'Cầu Mỹ Thuận', at: [-150, -4, -Math.PI / 2], pitch: .02, dist: 8 }, { id: 'giuacau', name: 'Giữa cầu', at: [-300, -5.4, -Math.PI / 2 - .5], pitch: .1, dist: 8 }],
   zones: [[-600, -130, -20, 20, 'Cầu Mỹ Thuận'], [30, 74, -40, -8, 'Quán hủ tiếu cô Thắm'], [-120, 26, 10, 100, 'Làng hoa Mỹ Phong'], [-600, 240, -50, 100, 'Quốc lộ 1, Mỹ Tho']],
@@ -21,7 +22,7 @@ export default {
     k.sign('CẦU MỸ THUẬN', -127, 4.6, -9.6, 6, 1.4, { ry: Math.PI / 2, bg: '#0f6b45', fg: '#fff' }); k.cyl(-127.1, 0, -9.6, .09, 4, '#999');
     // quán hủ tiếu
     k.box(52, -.1, -18, 24, .17, 18, '#b9ae9a'); k.at(52, 0, -14, 0, () => { const W = 17; k.box(0, 0, -11, W, 4.4, .25, '#7fb3a6'); k.wall(0, -11, W, .5, 4.4); for (const s of [-1, 1]) { k.box(s * W / 2, 0, -5.5, .25, 4.4, 11, '#8fc0b3'); k.wall(s * W / 2, -5.5, .4, 11, 4.4); } k.box(0, .07, -5.5, W, .03, 11, '#d9c9a8'); for (let i = 0; i < 17; i++) k.box(-8 + i, .101, -5.5, .04, .003, 11, '#b8a684'); for (const x of [-8.3, -2.8, 2.8, 8.3]) k.cyl(x, 0, -.1, .15, 4.2, '#e9e2d0'); for (let i = 0; i < 17; i++) k.add('box', -8 + i, 4.6, -4.6, 1, .1, 13.6, i % 2 ? '#c4553c' : '#d46a4c', { rx: .05 });
-      k.box(0, 4.6, 1.9, W + .4, 1.6, .2, '#a5211d'); k.sign('HỦ TIẾU MỸ THO CÔ THẮM', 0, 5.4, 2.02, W, 1.4, { bg: '#ffd23f', fg: '#b3151a', res: 56 }); k.at(-4.7, 0, 1, 0, () => { k.wall(0, 0, 4, 1.1, 1.2); k.box(0, 0, 0, 3.8, .95, 1, '#c9ccd0'); k.add('tube', -1.1, 1.3, 0, 1, .75, 1, '#d6dadd'); k.add('tube', .1, 1.25, 0, .85, .65, .85, '#c2c7cb'); k.box(1.25, .95, 0, 1, .6, .7, '#cfe6ee'); k.box(1.25, 1, 0, .9, .35, .6, '#ffd9a0', { lit: 1 }); for (let i = 0; i < 4; i++) k.add('ball', 1 + i * .17, 1.45, .1, .12, .28, .12, '#d98a5c'); for (let i = 0; i < 6; i++) k.add('ball', -1.1 + Math.sin(i * 2) * .25, 1.9 + i * .22, Math.cos(i * 2) * .15, .4 + i * .08, .3, .4, '#f3f1ea'); });
+      k.box(0, 4.6, 1.9, W + .4, 1.6, .2, '#a5211d'); k.sign('HỦ TIẾU MỸ THO CÔ THẮM', 0, 5.4, 2.02, W, 1.4, { bg: '#ffd23f', fg: '#b3151a', res: 56 }); k.at(-4.7, 0, 1, 0, () => quayHuTieu(k));
       for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) { const x = -6 + i * 4 + (j ? 0 : 1.6), z = -3 - j * 3; if (!j && i === 0) continue; k.box(x, .72, z, 1.7, .06, .95, '#cfd6da'); for (const a of [-.7, .7]) k.box(x + a, .1, z, .07, .62, .7, '#8d979d'); k.wall(x, z, 1.7, 1, .8); for (const a of [-.45, .45]) for (const b of [-.85, .85]) { P.stool(k, x + a, z + b, '#c8302b', .5); if (r() > .42) still(k, x + a, z + b, b > 0 ? Math.PI : 0, extra(r), .5); } for (let q = 0; q < 3; q++) { k.add('dome', x - .4 + q * .4, .79, z, .26, -.12, .26, '#f7f3ea'); } k.cyl(x + .7, .78, z, .05, .22, '#a5301f'); k.sign('BÀN ' + (i + j * 4), x, 1.12, z, .42, .24, { bg: '#fff', fg: '#b3151a', res: 100 }); }
       k.sign('HỦ TIẾU KHÔ 35K · HỦ TIẾU NƯỚC 35K\nTRÀ ĐÁ MIỄN PHÍ', 0, 2.9, -10.85, 9, 1.5, { bg: '#12324a', fg: '#fff', weight: 700 }); for (let i = 0; i < 3; i++) { k.box(-5 + i * 5, 4, -5, 1.6, .07, .14, '#fff', { lit: 1 }); k.halo(-5 + i * 5, 3.9, -5, 5, '#fff0d0', true); } for (let i = 0; i < 6; i++) P.lantern(k, -7 + i * 2.8, 3.9, .8, 1); P.pot(k, -8.4, 2.6, 'mai', 1.6); P.pot(k, 8.4, 2.6, 'mai', 1.6); });
     P.parked(k, r, 55, -9.6, 0, 7);

@@ -5,7 +5,7 @@ import { still, extra } from './people.js';
 import { rng } from './kit.js';
 const path = z => -40 + Math.sin(z * .05) * 5; // lối đất vào nhà bà Sáu
 export default {
-  id: 'longan', name: 'Long An', when: 'Đêm 27 Tết', time: 'night', bounds: [-205, 205, -46, 118], range: [-240, 240], aerial: [-30, 0, 30, 130],
+  id: 'longan', flies: 1, name: 'Long An', when: 'Đêm 27 Tết', time: 'night', bounds: [-205, 205, -46, 118], range: [-240, 240], aerial: [-30, 0, 30, 130],
   rides: [{ t: 'cub', at: [50.5, -11.4, .9] }],
   places: [{ id: 'vaxe', name: 'Tiệm vá xe', at: [56, -8.6, Math.PI - .25], pitch: .12 }, { id: 'ruong', name: 'Ruộng thanh long', at: [-39, 20, .06], pitch: .3, dist: 7 }, { id: 'basau', name: 'Nhà bà Sáu', at: [-42.5, 82, 0], pitch: .14, dist: 7 }, { id: 'cong', name: 'Cổng Long An', at: [172, -8, -Math.PI / 2], pitch: .08 }],
   zones: [[-240, 240, -46, 11, 'Quốc lộ 1, Bến Lức'], [-64, -18, 78, 118, 'Nhà bà Sáu'], [-240, 240, 11, 118, 'Ruộng thanh long']],

@@ -1,5 +1,6 @@
 // Bộ khối dựng cảnh: gom mọi khối nhỏ vào vài mesh lớn để chạy nhẹ trên trình duyệt.
 import * as THREE from 'three';
+import { grain, noiseU, NOISE } from './noise.js';
 
 const flat = g => { g = g.index ? g.toNonIndexed() : g; g.computeVertexNormals(); return g; };
 const smooth = g => (g.index ? g.toNonIndexed() : g);
@@ -30,22 +31,25 @@ const Q = new THREE.Quaternion(), EU = new THREE.Euler(), P = new THREE.Vector3(
 
 // Vật liệu "sáng đèn": màu đỉnh tự phát sáng theo uGlow (ngày thấp, đêm cao)
 export const glow = { value: .2 };
-export const solidMat = new THREE.MeshLambertMaterial({ vertexColors: true });
-export const litMat = new THREE.MeshLambertMaterial({ vertexColors: true, emissive: 0xffffff });
+export const solidMat = grain(new THREE.MeshStandardMaterial({ vertexColors: true }), false); // người, xe, đồ nhỏ
+export const worldMat = grain(new THREE.MeshStandardMaterial({ vertexColors: true }), true); // cảnh vật đứng yên
+export const litMat = new THREE.MeshStandardMaterial({ vertexColors: true, emissive: 0xffffff, roughness: .35 });
 litMat.onBeforeCompile = s => {
   s.uniforms.uGlow = glow;
   s.fragmentShader = 'uniform float uGlow;\n' + s.fragmentShader.replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance = vColor.rgb * uGlow;');
 };
 
 export class Kit {
-  constructor(chunk = 0, low = false) { this.chunk = chunk; this.low = low; this.m = new THREE.Matrix4(); this.b = {}; this.walls = []; this.halos = []; this.pools = []; this.signs = []; this.wires = []; }
+  constructor(chunk = 0, low = false) { this.chunk = chunk; this.low = low; this.m = new THREE.Matrix4(); this.b = {}; this.walls = []; this.halos = []; this.pools = []; this.signs = []; this.wires = []; this.em = []; }
+  // vật có chi tiết nhỏ (người, xe, đồ cúng): dùng vân mịn thay cho vân đất đá
+  soft(fn) { const old = this.fine; this.fine = true; fn(this); this.fine = old; return this; }
   at(x, y, z, ry, fn) { const old = this.m; this.m = old.clone().multiply(L.compose(P.set(x, y, z), Q.setFromEuler(EU.set(0, ry, 0)), S.set(1, 1, 1))); fn(this); this.m = old; }
   // như at nhưng thu nhỏ hoặc phóng to, dùng cho mô hình trên bản đồ
   mini(x, y, z, ry, s, fn) { const old = this.m; this.m = old.clone().multiply(new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, ry, 0)), new THREE.Vector3(s, s, s))); fn(this); this.m = old; }
   add(geo, x, y, z, sx, sy, sz, color, o = {}) {
     L.compose(P.set(x, y, z), Q.setFromEuler(EU.set(o.rx || 0, o.ry || 0, o.rz || 0)), S.set(sx, sy, sz));
     M.multiplyMatrices(this.m, L); NM.getNormalMatrix(M);
-    const key = (o.lit ? 'lit' : 'solid') + (this.chunk ? '|' + Math.floor(M.elements[12] / this.chunk) : '');
+    const key = (o.lit ? 'lit' : this.fine ? 'fine' : 'solid') + (this.chunk ? '|' + Math.floor(M.elements[12] / this.chunk) : '');
     const b = this.b[key] || (this.b[key] = { p: [], n: [], c: [] });
     const src = (this.low && LOW[geo] || GEO[geo]).attributes, gp = src.position.array, gn = src.normal.array; C.set(color);
     for (let i = 0; i < gp.length; i += 3) {
@@ -56,7 +60,7 @@ export class Kit {
   }
   // tấm có hình tự vẽ trong mặt phẳng xy, dày về hai phía z; half(x) là nửa bề dày. flat: nằm ngang, dày xuống dưới. side ±1: chỉ một vách ở z = ±half(x), dày t vào trong
   poly(pts, half, color, o = {}) {
-    const w = typeof half === 'function' ? half : () => half, key = (o.lit ? 'lit' : 'solid') + (this.chunk ? '|' + Math.floor(this.m.elements[12] / this.chunk) : ''), b = this.b[key] || (this.b[key] = { p: [], n: [], c: [] }); C.set(color);
+    const w = typeof half === 'function' ? half : () => half, key = (o.lit ? 'lit' : this.fine ? 'fine' : 'solid') + (this.chunk ? '|' + Math.floor(this.m.elements[12] / this.chunk) : ''), b = this.b[key] || (this.b[key] = { p: [], n: [], c: [] }); C.set(color);
     let q = pts.map(([x, y]) => new THREE.Vector2(x, y)); if (THREE.ShapeUtils.isClockWise(q)) q.reverse();
     const at = (v, s) => (o.flat ? new THREE.Vector3(v.x, (o.y || 0) + (s > 0 ? 0 : -2 * w(v.x)), -v.y) : new THREE.Vector3(v.x, v.y, o.side ? o.side * (w(v.x) - (s === o.side ? 0 : o.t)) : (o.z || 0) + s * w(v.x))).applyMatrix4(this.m);
     const tri = (a, c, d) => { N.subVectors(c, a).cross(V.subVectors(d, a)).normalize(); for (const v of [a, c, d]) { b.p.push(v.x, v.y, v.z); b.n.push(N.x, N.y, N.z); b.c.push(C.r, C.g, C.b); } };
@@ -68,8 +72,8 @@ export class Kit {
   // thân cong: ring(j) trả về vòng điểm [x, y, z] ngược chiều kim đồng hồ nhìn từ trên, color(j) là màu của đốt j
   loft(n, ring, color, lit = () => false) {
     let a = ring(0).map(p => new THREE.Vector3(...p)); for (let j = 1; j <= n; j++) {
-      const c = ring(j).map(p => new THREE.Vector3(...p)), key = (lit(j) ? 'lit' : 'solid') + (this.chunk ? '|' + Math.floor(this.m.elements[12] / this.chunk) : ''), b = this.b[key] || (this.b[key] = { p: [], n: [], c: [] }); C.set(color(j)); NM.getNormalMatrix(this.m);
-      const m = a.length; for (let i = 0; i < m; i++) { const q = (i + 1) % m, t = [a[i], a[q], c[q], a[i], c[q], c[i]]; N.subVectors(a[q], a[i]).cross(V.subVectors(c[q], a[i])).applyMatrix3(NM).normalize(); for (const v of t) { V.copy(v).applyMatrix4(this.m); b.p.push(V.x, V.y, V.z); b.n.push(N.x, N.y, N.z); b.c.push(C.r, C.g, C.b); } } a = c; }
+      const c = ring(j).map(p => new THREE.Vector3(...p)), key = (lit(j) ? 'lit' : this.fine ? 'fine' : 'solid') + (this.chunk ? '|' + Math.floor(this.m.elements[12] / this.chunk) : ''), b = this.b[key] || (this.b[key] = { p: [], n: [], c: [] }); NM.getNormalMatrix(this.m);
+      const m = a.length; for (let i = 0; i < m; i++) { C.set(color(j, i)); const q = (i + 1) % m, t = [a[i], a[q], c[q], a[i], c[q], c[i]]; N.subVectors(a[q], a[i]).cross(V.subVectors(c[q], a[i])).applyMatrix3(NM).normalize(); for (const v of t) { V.copy(v).applyMatrix4(this.m); b.p.push(V.x, V.y, V.z); b.n.push(N.x, N.y, N.z); b.c.push(C.r, C.g, C.b); } } a = c; }
     return this;
   }
   // khối hộp có đáy đặt tại y
@@ -82,6 +86,8 @@ export class Kit {
     this.walls.push({ x0: Math.min(a.x, b.x), x1: Math.max(a.x, b.x), z0: Math.min(a.z, b.z), z1: Math.max(a.z, b.z), y0: a.y, y1: b.y });
   }
   halo(x, y, z, size, color, lamp = false) { this.halos.push({ p: this.world(x, y, z), size, color, lamp }); }
+  // chỗ bốc khói: nhang, hơi nước, tàn lửa
+  emit(kind, x, y, z) { this.em.push({ p: this.world(x, y, z), ...{ nhang: { r: .06, h: 1.7, n: 70, life: 7 }, hoi: { r: .34, h: 2, n: 16, life: 4 }, lua: { r: .5, h: 1.7, n: 34, life: 1.8, fire: 1 } }[kind] }); }
   pool(x, z, r, color, y = .06) { this.pools.push({ p: this.world(x, y, z), r, color }); }
   // bảng hiệu: mặt hướng +z tại chỗ
   sign(text, x, y, z, w, h, o = {}) { this.signs.push({ text, w, h, o, m: this.m.clone().multiply(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(o.rx || 0, o.ry || 0, 0)).setPosition(x, y, z)) }); }
@@ -96,14 +102,14 @@ export class Kit {
   }
   group(shadow = true) {
     const grp = new THREE.Group();
-    for (const key in this.b) { const lit = key.startsWith('lit'), me = new THREE.Mesh(this.geometry(key), lit ? litMat : solidMat); me.castShadow = shadow && !lit; me.receiveShadow = !lit; grp.add(me); }
+    for (const key in this.b) { const lit = key.startsWith('lit'), me = new THREE.Mesh(this.geometry(key), lit ? litMat : this.chunk && key.startsWith('solid') ? worldMat : solidMat); me.castShadow = shadow && !lit; me.receiveShadow = !lit; grp.add(me); }
     return grp;
   }
 }
 
 // Gom mọi bảng hiệu vào một tấm ảnh chung
-export function buildSigns(signs) {
-  const W = 4096, H = 2048, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+export function buildSigns(signs, W = 4096, H = 2048) {
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
   const c = cv.getContext('2d'), pos = [], uv = [], idx = []; let X = 0, Y = 0, row = 0;
   const cache = new Map();
   for (const s of [...signs].sort((a, b) => b.h * (b.o.res || 64) - a.h * (a.o.res || 64))) {
@@ -130,7 +136,7 @@ function drawSign(c, s, x, y, w, h) {
   const total = lines.reduce((a, l) => a + l.k, 0); let fs = h * .74 / total / 1.02;
   for (const l of lines) { c.font = `${weight} ${fs * l.k}px "${font}", sans-serif`; const m = c.measureText(l.t).width; if (m > w * .9) fs *= w * .9 / m; }
   c.fillStyle = fg; c.textAlign = s.o.align || 'center'; c.textBaseline = 'middle'; let yy = y + h / 2 - fs * 1.12 * total / 2;
-  for (const l of lines) { c.font = `${weight} ${fs * l.k}px "${font}", sans-serif`; yy += fs * 1.12 * l.k / 2; c.fillText(l.t, s.o.align === 'left' ? x + 2 : s.o.align === 'right' ? x + w - 2 : x + w / 2, yy + fs * .04); yy += fs * 1.12 * l.k / 2; }
+  for (const l of lines) { c.font = `${weight} ${fs * l.k}px "${font}", sans-serif`; yy += fs * 1.12 * l.k / 2; if (s.o.stroke) { c.strokeStyle = s.o.stroke; c.lineWidth = fs * .2; c.lineJoin = 'round'; c.strokeText(l.t, x + w / 2, yy + fs * .04); } c.fillText(l.t, s.o.align === 'left' ? x + 2 : s.o.align === 'right' ? x + w - 2 : x + w / 2, yy + fs * .04); yy += fs * 1.12 * l.k / 2; }
   c.restore();
 }
 
@@ -150,17 +156,18 @@ export function buildGlows(halos, pools) {
   g2.setAttribute('position', new THREE.Float32BufferAttribute(pp, 3)); g2.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g2.setAttribute('color', new THREE.Float32BufferAttribute(cc, 3));
   const pm = new THREE.MeshBasicMaterial({ map: tex, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
   grp.add(new THREE.Mesh(g2, pm));
-  return { group: grp, scale, set(v) { night.value = v; pm.opacity = v * .55; } };
+  return { group: grp, scale, set(v, hdr) { night.value = v * (hdr ? .42 : 1); pm.opacity = v * (hdr ? .22 : .5); } };
 }
 
 // Mặt nước: phản chiếu màu trời, gợn sóng nhẹ
 export function waterMat(sky, fog, T) {
-  return new THREE.ShaderMaterial({ uniforms: { top: sky.top, mid: sky.mid, bot: sky.bot, sc: sky.sc, sd: sky.sd, fc: fog, T, near: { value: 80 }, far: { value: 520 }, dark: { value: 1 }, k: { value: 1 } },
+  return new THREE.ShaderMaterial({ uniforms: { top: sky.top, mid: sky.mid, bot: sky.bot, sc: sky.sc, sd: sky.sd, fc: fog, T, near: { value: 80 }, far: { value: 520 }, dark: { value: 1 }, k: { value: 1 }, ...noiseU },
     vertexShader: 'varying vec3 w;varying float dz;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;vec4 q=viewMatrix*p;dz=-q.z;gl_Position=projectionMatrix*q;}',
-    fragmentShader: `varying vec3 w;varying float dz;uniform vec3 top,mid,bot,sc,sd,fc;uniform float T,near,far,k;
-    float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);} float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
-    void main(){vec2 p=w.xz*k;float fade=1./(1.+dz*dz*.0004*k);float a=n(p*.9+T*.35)-.5+n(p*2.3-T*.5)*.5-.25,b=n(p*.9+9.-T*.3)-.5+n(p*2.1+T*.45)*.5-.25;vec3 N=normalize(vec3(a*.2*fade,1.,b*.2*fade));vec3 V=normalize(cameraPosition-w),r=reflect(-V,N);float y=max(r.y,0.);
-    vec3 s=mix(bot,mid,smoothstep(0.,.16,y));s=mix(s,top,smoothstep(.1,.62,y));float f=.18+.72*pow(1.-max(dot(N,V),0.),2.4);vec3 deep=mix(vec3(.12,.2,.17),mid*.5,.35);vec3 c=mix(deep,s,f);float g=pow(max(dot(r,normalize(sd)),0.),90.);c+=sc*g*1.3;c+=smoothstep(.62,.72,n(p*3.+T*.6))*fade*.045;
+    // sóng: ba lớp noise trôi khác hướng, chiều thứ ba của khối noise là thời gian nên gợn sóng tự biến hình
+    fragmentShader: `varying vec3 w;varying float dz;uniform vec3 top,mid,bot,sc,sd,fc;uniform float T,near,far,k;${NOISE}
+    float H(vec2 p){p+=(nz(vec3(p*.35,T*.12))-.5)*1.3;return nz(vec3(p.x*.7+T*.25,p.y*.7,T*.35))*.6+nz(vec3(p.x*1.3-p.y*1.1-T*.3,p.x*1.1+p.y*1.3,T*.5+9.))*.28+nz(vec3(p.x*3.7+p.y*1.2,p.y*3.7-p.x*1.2+T*.7,T*.8))*.12;}
+    void main(){vec2 p=w.xz*k;float fade=1./(1.+dz*dz*.0004*k),e=.12,h0=H(p),a=(h0-H(p+vec2(e,0.)))/e,b=(h0-H(p+vec2(0.,e)))/e;vec3 N=normalize(vec3(a*.26*fade,1.,b*.26*fade));vec3 V=normalize(cameraPosition-w),r=reflect(-V,N);float y=max(r.y,0.);
+    vec3 s=mix(bot,mid,smoothstep(0.,.16,y));s=mix(s,top,smoothstep(.1,.62,y));float f=.16+.74*pow(1.-max(dot(N,V),0.),2.4);float silt=k<.9?fbm(vec3(p*.004+(nz(vec3(p*.011,3.))-.5)*1.5,1.))*.5+.25:fbm(vec3(p*.09,T*.02));vec3 deep=mix(vec3(.12,.2,.17),mid*.5,.35)*(.72+silt*.56);deep=mix(deep,deep*vec3(1.25,1.08,.72),smoothstep(.42,.62,silt)*.6);vec3 c=mix(deep,s,f);float g=pow(max(dot(r,normalize(sd)),0.),110.);c+=sc*g*1.3;c+=smoothstep(.66,.8,h0)*fade*.06;
     gl_FragColor=vec4(mix(c,fc,smoothstep(near,far,dz)),1.);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
