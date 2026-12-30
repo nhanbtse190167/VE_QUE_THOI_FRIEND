@@ -119,7 +119,7 @@ export default {
     for (const x of [-34, 24]) P.lamp(k, x, 17, 0, 8);
     // sân đậu xe khách
     const RT = ['CÀ MAU', 'BẠC LIÊU', 'CẦN THƠ', 'MỸ THO', 'CÀ MAU', 'LONG AN'];
-    for (let i = 0; i < 7; i++) { const x = -38 + i * 11; k.at(x, 0, 71, Math.PI, () => { if (i === 3) return; coach(k, i % 6 === 1 ? 'futa' : 'tuanhung', 0, RT[i % 6]); k.wall(0, 0, 2.6, 11.4, 3.6); }); k.box(x + 5.5, 0, 61, .3, 4.4, .3, '#8a949b'); k.box(x + 5.5, .001, 71, .14, .05, 13, '#efece2'); P.crowd(k, r, x + 2, x + 8, 58, 63, 4); }
+    for (let i = 0; i < 7; i++) { const x = -38 + i * 11; k.at(x, 0, 71, Math.PI, () => { if (i === 3) return; coach(k, i % 6 === 1 ? 'futa' : RT[i % 6] === 'LONG AN' ? 'hao' : 'tuanhung', 0, RT[i % 6]); k.wall(0, 0, 2.6, 11.4, 3.6); }); k.box(x + 5.5, 0, 61, .3, 4.4, .3, '#8a949b'); k.box(x + 5.5, .001, 71, .14, .05, 13, '#efece2'); P.crowd(k, r, x + 2, x + 8, 58, 63, 4); }
     k.add('box', -4, 4.6, 61, 82, .16, 6.5, '#3b8cc2', { rx: -.07 }); for (let i = 0; i < 6; i++) { k.halo(-38 + i * 14, 4.2, 61, 6, '#ffe0b0', true); k.pool(-38 + i * 14, 62, 7, '#ffbf78'); }
     k.box(-45, 0, 54, .3, 3, 78, '#d8c39a'); k.wall(-45, 54, .5, 78, 3); k.box(37, 0, 54, .3, 3, 78, '#d8c39a'); k.wall(37, 54, .5, 78, 3); k.box(-4, 0, 92, 82, 3, .3, '#d8c39a');
 

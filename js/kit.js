@@ -93,7 +93,7 @@ export class Kit {
   emit(kind, x, y, z) { this.em.push({ p: this.world(x, y, z), ...{ nhang: { r: .06, h: 1.7, n: 70, life: 7 }, hoi: { r: .34, h: 2, n: 16, life: 4 }, lua: { r: .5, h: 1.7, n: 34, life: 1.8, fire: 1 } }[kind] }); }
   pool(x, z, r, color, y = .06) { this.pools.push({ p: this.world(x, y, z), r, color }); }
   // bảng hiệu: mặt hướng +z tại chỗ
-  sign(text, x, y, z, w, h, o = {}) { this.signs.push({ text, w, h, o, m: this.m.clone().multiply(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(o.rx || 0, o.ry || 0, 0)).setPosition(x, y, z)) }); }
+  sign(text, x, y, z, w, h, o = {}) { this.signs.push({ text, w, h, o, m: this.m.clone().multiply(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(o.rx || 0, o.ry || 0, 0)).setPosition(x, y, z)).multiply(new THREE.Matrix4().makeRotationX(o.tilt || 0)) }); }
   wire(a, b, sag, n = 1, spread = .3, rand = Math.random) {
     for (let k = 0; k < n; k++) { const o = (rand() - .5) * spread, oy = (rand() - .5) * spread * 1.6, s = sag * (.6 + rand() * .8); let q = null;
       for (let i = 0; i <= 10; i++) { const t = i / 10, v = this.world(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - s * 4 * t * (1 - t) + oy, a[2] + (b[2] - a[2]) * t + o); if (q) this.wires.push(q.x, q.y, q.z, v.x, v.y, v.z); q = v; } }

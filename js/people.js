@@ -5,6 +5,7 @@ import { futa } from './futa.js';
 import { sedan } from './sedan.js';
 import { buyt } from './buyt.js';
 import { tuanHung } from './tuanhung.js';
+import { hao } from './hao.js';
 import { vespa, vision, cub } from './tayga.js';
 export { cub };
 import { Kit } from './kit.js';
@@ -49,7 +50,7 @@ export function rider(k, r, load) { const o = extra(r); o.hat = 'helmet'; o.hatc
   if (load === 1) { k.box(0, .945, -.78, .6, .42, .42, '#c9a36a'); k.box(0, 1.365, -.78, .5, .32, .36, '#4d6f94'); } if (load === 2) { k.add('ball', 0, 1.15, -.78, .7, .6, .6, '#f0b8c8'); k.cyl(0, .82, -.78, .16, .22, '#9a5a3c'); } if (load === 3) { const p = extra(r); p.hat = 'helmet'; p.hatc = '#e2d6be'; still(k, 0, -.66, 0, p, .42, .54); } }
 export function car(k, c) { return c === 'vf3' ? vf3(k) : sedan(k, c); } // 'vf3', 'merc', 'hyundai' hoặc 'taxi'
 export function coach(k, c, stripe, route) { // xe khách giường nằm; c là 'futa' thì dựng xe Phương Trang
-  if (c === 'futa') return futa(k, route); if (c === 'buyt') return buyt(k); if (c === 'tuanhung') return tuanHung(k, route);
+  if (c === 'futa') return futa(k, route); if (c === 'buyt') return buyt(k); if (c === 'hao') return hao(k, route); if (c === 'tuanhung') return tuanHung(k, route);
   k.box(0, .45, 0, 2.5, 3, 11.2, c); k.box(0, 3.45, 0, 2.3, .18, 10.6, '#e8e8e4'); k.box(0, 1.0, 0, 2.54, .35, 11.22, stripe); k.box(0, .45, 0, 2.53, .3, 11.21, '#30343b');
   for (const s of [-1, 1]) for (let i = 0; i < 6; i++) { k.box(s * 1.255, 1.55, -4.2 + i * 1.62, .03, .62, 1.42, '#26323e'); k.box(s * 1.255, 2.42, -4.2 + i * 1.62, .03, .62, 1.42, i % 3 ? '#26323e' : '#5a6b78'); }
   k.box(0, 1.35, 5.6, 2.2, 1.45, .06, '#24303b'); k.box(0, 2.95, 5.6, 1.9, .32, .07, '#111'); for (const s of [-.9, .9]) { k.box(s, .72, 5.6, .42, .2, .07, '#fff2cc', { lit: 1 }); k.box(s, .8, -5.6, .3, .4, .06, '#ff2d20', { lit: 1 }); k.box(s * 1.55, 2.1, 5.55, .1, .6, .18, '#222'); }
