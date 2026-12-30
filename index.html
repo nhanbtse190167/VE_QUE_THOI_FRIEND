@@ -30,21 +30,22 @@ button:hover{background:#5d2026}button[aria-pressed=true]{background:var(--mai);
 .pin.spot{background:#fff4dc;color:#3a1216;font-size:14px;min-height:34px;padding:0 11px}.pin.spot:hover{background:var(--mai)}
 .pin.me{background:#1f6fd0;color:#fff;font-weight:700;font-size:14px;border-radius:7px;padding:7px 11px;pointer-events:none}
 .pin.town{font-weight:700;font-size:13px;color:#fff;text-shadow:0 0 3px #1c2a14,0 0 3px #1c2a14,0 1px 4px #1c2a14;pointer-events:none}
+.pin.info{background:#fff4dc;color:#3a1216;font-weight:700;font-size:13px;min-height:30px;padding:0 9px;border-radius:7px}.pin.info:hover{background:var(--mai)}.dot,.arm{position:absolute;left:0;top:0;pointer-events:none}.dot{width:8px;height:8px;margin:-4px;border-radius:50%;background:#fff4dc;box-shadow:0 0 0 1.5px #3a1216}.dot.prov{background:var(--do);box-shadow:0 0 0 2px var(--mai)}.arm{height:1.5px;background:#fff4dc;transform-origin:0 50%;opacity:.85}.far .pin.info{font-size:12px;min-height:22px;padding:0 6px;border-radius:5px}.far .pin.prov{font-size:13px;min-height:24px;padding:0 8px;border-radius:6px}.pin.sea{white-space:pre;text-align:center}
 .pin.road{font-size:11px;font-weight:800;color:#3a2c00;background:#ffdc3a;border-radius:4px;padding:1px 6px;min-height:0;min-width:0;text-shadow:none}.pin.sea{color:#d6e8ff;letter-spacing:.08em;font-size:12px;text-shadow:0 1px 5px #12325a}
-#card{position:fixed;left:16px;top:98px;width:min(300px,calc(100% - 32px));background:#fff4dc;color:#3a1216;border-radius:12px;padding:14px 18px 16px}#card b{font-size:20px;font-weight:800;color:var(--do)}#card p{margin:2px 0 12px}#card button{background:var(--do);color:#fff;width:100%}#card button:hover{background:#e02c28}
-#zoom{position:fixed;right:16px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;background:var(--nen);border-radius:10px;padding:4px}#zoom button{width:44px;padding:0;font-size:20px}#zoom [data-tilt]{font-size:15px}
+#card{position:fixed;left:16px;top:98px;width:min(300px,calc(100% - 32px));background:#fff4dc;color:#3a1216;border-radius:12px;padding:14px 18px 16px}#card b{font-size:20px;font-weight:800;color:var(--do)}#card p{margin:2px 0 12px;white-space:pre-line;line-height:1.45}#card button{background:var(--do);color:#fff;width:100%}#card button:hover{background:#e02c28}
+#zoom{position:fixed;right:16px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;background:var(--nen);border-radius:10px;padding:4px}#zoom button{width:44px;padding:0;font-size:20px}#zoom [data-tilt]{font-size:15px}#zoom button{width:auto;min-width:44px}#zoom [data-fit]{font-size:12px;padding:0 8px}
 #note{position:fixed;left:50%;top:96px;transform:translateX(-50%);margin:0;background:var(--nen);padding:9px 16px;border-radius:8px}
 #exit{position:fixed;left:50%;top:18px;transform:translateX(-50%);margin:0;background:#0f6b45;color:#fff;font-weight:800;font-size:19px;padding:9px 18px;border-radius:9px;box-shadow:inset 0 0 0 2px #0f6b45,inset 0 0 0 4px #fff;white-space:nowrap;font-variant-numeric:tabular-nums}.pin.link{background:#0f6b45;color:#fff}.pin.link:hover{background:#14905c}
 #note.low{top:auto;bottom:24px}
 #act{position:fixed;right:16px;bottom:16px;background:var(--do);color:#fff;border-radius:10px;padding:0 18px;min-height:52px;flex:none}#act:hover{background:#e02c28}
 #help{margin:0;font-size:14px}
-#talk{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);width:min(520px,calc(100% - 600px));background:#fff4dc;color:#3a1216;border-radius:12px;padding:12px 18px 14px}
-#talk b{color:var(--do);display:block}#talk p{margin:2px 0 0;font-size:17px}
+#talk{position:fixed;left:0;top:0;width:max-content;max-width:min(300px,calc(100% - 32px));background:#fff4dc;color:#3a1216;border-radius:12px;padding:9px 15px 11px;pointer-events:none}
+#talk::after{content:"";position:absolute;left:var(--duoi,50%);bottom:-9px;margin-left:-9px;border:9px solid transparent;border-top-color:#fff4dc;border-bottom:0}
+#talk b{color:var(--do);display:block}#talk p{margin:2px 0 0;font-size:16px;text-wrap:pretty}
 #pad{display:none;position:fixed;left:18px;bottom:82px;width:116px;height:116px;border-radius:50%;background:#3a1216aa;border:2px solid var(--mai);touch-action:none}#nub{position:absolute;inset:35px;border-radius:50%;background:var(--mai)}
 #load{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:var(--do);color:var(--mai);font-weight:800;font-size:clamp(20px,4vw,34px);padding:24px}
 [hidden]{display:none!important}
-@media(max-width:1000px){#talk{bottom:206px;width:min(520px,calc(100% - 32px))}}
-@media(pointer:coarse){#pad{display:block;left:22px;bottom:162px}#minibtn{width:164px;height:118px}#talk{bottom:292px}.keys,#help{display:none}}
+@media(pointer:coarse){#pad{display:block;left:22px;bottom:162px}#minibtn{width:164px;height:118px}.keys,#help{display:none}}
 @media(max-width:760px){#exit{top:96px;font-size:16px}#exit:not([hidden])~#note{top:148px}#zoom{top:62%}#card{top:auto;bottom:24px}button{padding:0 11px;font-size:14px}#minibtn{width:164px;height:118px}#card:not([hidden])~#zoom{top:42%}#note{width:max-content;max-width:calc(100% - 32px)}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js"}}</script>
@@ -53,7 +54,7 @@ button:hover{background:#5d2026}button[aria-pressed=true]{background:var(--mai);
 <canvas id="view" tabindex="0" aria-label="Cảnh 3D Sài Gòn"></canvas>
 <div id="pins" hidden></div>
 <div class="hud top">
-  <header><h1 id="where">Dãy trọ chú Tân</h1><p id="when">Tối 27 Tết</p></header>
+  <header id="head"><h1 id="where">Dãy trọ chú Tân</h1><p id="when">Tối 27 Tết</p></header>
   <button id="menubtn" aria-expanded="false" aria-controls="menu">Menu</button>
 </div>
 <div id="talk" role="status" hidden><b id="talkname"></b><p id="talktext"></p></div>
@@ -67,12 +68,14 @@ button:hover{background:#5d2026}button[aria-pressed=true]{background:var(--mai);
   <div class="cast"><button data-who="N"><b>Anh N</b><span>Áo xanh, ba lô</span></button><button data-who="H"><b>Chị H</b><span>Áo vàng, túi trống</span></button></div>
   <h2>Thời gian</h2>
   <div class="seg" role="group" aria-label="Thời gian"><button data-time="day">Ban ngày</button><button data-time="dusk">Hoàng hôn</button><button data-time="night">Đêm</button></div>
+  <h2 style="margin-top:14px">Đồ họa</h2>
+  <div class="seg" role="group" aria-label="Mức đồ họa"><button data-tier="cao">Cao</button><button data-tier="vua">Vừa</button><button data-tier="nhe">Nhẹ</button></div>
   <h2 class="keys">Điều khiển</h2><p id="help"></p>
 </div>
 <p id="exit" hidden></p>
 <p id="note" role="status" hidden></p>
 <div id="card" hidden><b id="cardname"></b><p id="cardtext"></p><button id="cardgo"></button></div>
-<div id="zoom" role="group" aria-label="Phóng bản đồ" hidden><button data-zoom="+" aria-label="Phóng to">+</button><button data-zoom="-" aria-label="Thu nhỏ">−</button><button data-tilt="1" aria-label="Đổi góc nhìn thẳng đứng hoặc nghiêng">3D</button></div>
+<div id="zoom" role="group" aria-label="Phóng bản đồ" hidden><button data-zoom="+" aria-label="Phóng to">+</button><button data-zoom="-" aria-label="Thu nhỏ">−</button><button data-tilt="1" aria-label="Đổi góc nhìn thẳng đứng hoặc nghiêng">3D</button><button data-fit="vn">Cả nước</button><button data-fit="trip">Hành trình</button></div>
 <button id="minibtn" data-region="map" aria-label="Bản đồ nhỏ, bấm để mở bản đồ lớn"><canvas id="mini"></canvas></button>
 <button id="act">Tới chỗ xe Cub</button>
 <div id="load">Đang dựng Sài Gòn chiều 27 Tết...</div>

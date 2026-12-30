@@ -28,6 +28,10 @@ Game dùng module JavaScript nên phải mở qua một máy chủ nhỏ, bấm 
 - `js/people.js`: nhân vật và xe
 - `js/saigon.js`, `longan.js`, `tiengiang.js`, `cantho.js`, `baclieu.js`, `camau.js`: từng tỉnh
 - `js/links.js`: cổng nối đường giữa các tỉnh
-- `js/map.js`: bản đồ lớn
+- `js/map.js`: bản đồ lớn Việt Nam
+- `js/vietnam.js`: thông tin 34 tỉnh thành
+- `js/geo.js`, `js/relief.js`: bờ biển, đường, ranh giới và độ cao
+- `js/benxe.js`: bến xe Miền Tây
 
 Bản đồ tổng thể dùng dữ liệu bờ biển, sông, đường của Natural Earth (phạm vi công cộng).
+Độ cao địa hình: Terrain Tiles (Mapzen) trên AWS Open Data. Ranh giới tỉnh chỉ gần đúng, dùng cho game.
